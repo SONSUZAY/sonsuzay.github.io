@@ -67,7 +67,7 @@
   }
   async function research(query){
     const search=new URL("https://tr.wikipedia.org/w/api.php");
-    search.search=new URLSearchParams({action:"query",generator:"search",gsrsearch:query,gsrnamespace:"0",gsrlimit:"3",prop:"extracts|info",inprop:"url",exintro:"1",explaintext:"1",exchars:"1400",format:"json",formatversion:"2",origin:"*"});
+    search.search=new URLSearchParams({action:"query",generator:"search",gsrsearch:query,gsrnamespace:"0",gsrlimit:"3",prop:"extracts|info",inprop:"url",exintro:"1",explaintext:"1",exchars:"1100",format:"json",formatversion:"2",origin:"*"});
     const data=await json(search),pages=(data.query?.pages||[]).filter(x=>typeof x.extract==="string"&&x.extract.trim()).sort((a,b)=>(a.index||99)-(b.index||99));
     if(!pages.length)return {text:"Wikipedia'da uygun bir özet bulamadım. Konunun başka bir adını deneyebilirsin."};
     const page=pages[0], url="https://tr.wikipedia.org/?curid="+encodeURIComponent(page.pageid);
