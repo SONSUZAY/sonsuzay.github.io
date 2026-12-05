@@ -19,7 +19,7 @@
  panel.append(title,hint,actions);document.body.append(panel);
  const show=(msg)=>{hint.textContent=msg;panel.hidden=false;};
  if(requested){if(installed){install.hidden=true;show("Uygulama zaten bağımsız pencerede çalışıyor.");}else show("Cihazına ayrı simgeyle ekleyebilirsin. Yükleme desteklenmiyorsa tarayıcı menüsünü kullan.");}
- window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompt=e;if(requested&&!installed)show("Uygulamayı ana ekranına eklemek için Yükle'ye dokun.");});
+ window.addEventListener("beforeinstallprompt",e=>{if(!requested)return;e.preventDefault();prompt=e;if(!installed)show("Uygulamayı ana ekranına eklemek için Yükle'ye dokun.");});
  window.addEventListener("appinstalled",()=>{installed=true;prompt=null;install.hidden=true;show("Uygulama yüklendi.");});
  if("serviceWorker" in navigator&&location.protocol==="https:"){
    let previous=navigator.serviceWorker.controller?.scriptURL||"",notified=false;
