@@ -99,6 +99,7 @@
   if(Recognition){try{recognition=new Recognition();recognition.lang="tr-TR";recognition.onresult=e=>{input.value=e.results[0][0].transcript;submit();};recognition.onend=()=>mic.classList.remove("listening");recognition.onerror=()=>mic.classList.remove("listening");mic.addEventListener("click",()=>{if(busy)return;try{recognition.start();mic.classList.add("listening");}catch{}});}catch{recognition=null;}}
   if(!recognition){mic.disabled=true;mic.title="Bu tarayıcı ses tanımayı desteklemiyor.";}
   send.addEventListener("click",submit);input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)submit();});
+  if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("../sw.js").catch(()=>{});
   const updateHeight=()=>document.documentElement.style.setProperty("--app-height",window.innerHeight+"px");
   window.addEventListener("resize",updateHeight);updateHeight();
 })();
