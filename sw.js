@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sonsuzay-v5.1-yildizay-v19';
+const CACHE_NAME = 'sonsuzay-v5.2-web-apps';
 const urlsToCache = [
   './',
   './index.html',
@@ -8,12 +8,7 @@ const urlsToCache = [
   './play-uygulamalar/index.html',
   './hikayeler/index.html',
   './web-uygulamalar/index.html',
-  './oyunlar-web/index.html',
-  './yildizay-web/index.html',
-  './yildizay-web/',
-  './yildizay-web/style.css?v=19',
-  './yildizay-web/zeka.js?v=19',
-  './yildizay-web/motor.js?v=19'
+  './oyunlar-web/index.html'
 ];
 
 // Servis işçisi yüklendiğinde
@@ -46,8 +41,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
   if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).catch(() => caches.match(event.request).then(response => response || Response.error())));
+    event.respondWith(fetch(event.request).catch(() => caches.open(CACHE_NAME).then(cache => cache.match(event.request)).then(response => response || Response.error())));
     return;
   }
-  event.respondWith(caches.match(event.request).then(response => response || fetch(event.request)));
+  event.respondWith(caches.open(CACHE_NAME).then(cache => cache.match(event.request)).then(response => response || fetch(event.request)));
 });
