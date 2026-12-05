@@ -8,6 +8,10 @@ const urlsToCache = [
   './play-uygulamalar/index.html',
   './hikayeler/index.html',
   './web-uygulamalar/index.html',
+  './web-uygulamalar/',
+  './web-uygulamalar/icons/player-192.png',
+  './web-uygulamalar/icons/clock-192.png',
+  './web-uygulamalar/icons/yildizay-192.png',
   './oyunlar-web/index.html'
 ];
 
