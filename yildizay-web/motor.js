@@ -1,234 +1,115 @@
-
-/* motor.js - YıldızAY ULTIMATE Sürüm (V18 - Ses 1.2 + Komutlar + Her Şey) */
-
-// --- DEĞİŞKENLER ---
-const chatContainer = document.getElementById('chat-container');
-const userInput = document.getElementById('user-input');
-const sendBtn = document.getElementById('send-btn');
-const micBtn = document.getElementById('mic-btn');
-const overlay = document.getElementById('welcome-overlay');
-const settingsBtn = document.getElementById('settings-btn');
-const settingsPanel = document.getElementById('settings-panel');
-
-// --- VARSAYILAN SES AYARLARI (1.2 olarak ayarlandı) ---
-let voicePitch = localStorage.getItem('yildizay-pitch') || 1.2; 
-let voiceRate = localStorage.getItem('yildizay-rate') || 1.2;
-
-let userName = localStorage.getItem('yildizay-user') || "";
-let currentBattery = "Bilinmiyor";
-
-// BAĞLAM VE HAFIZA
-let sonKonu = localStorage.getItem('yildizay-son-mesaj') || "Henüz bir şey konuşmadık.";
-let aktifBaglam = { yer: null }; 
-
-// --- AYARLARI PANELDE GÖSTER ---
-document.getElementById('pitch-range').value = voicePitch;
-document.getElementById('p-val').innerText = voicePitch;
-document.getElementById('rate-range').value = voiceRate;
-document.getElementById('r-val').innerText = voiceRate;
-
-// --- PİL DURUMU ---
-if ('getBattery' in navigator) {
-    navigator.getBattery().then(battery => {
-        const updateBattery = () => { currentBattery = Math.round(battery.level * 100) + "%"; };
-        updateBattery();
-        battery.addEventListener('levelchange', updateBattery);
+/* YıldızAY V19 browser integration. User and external text is always rendered as text. */
+(() => {
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const chat=$("chat-container"), input=$("user-input"), send=$("send-btn"), mic=$("mic-btn"), overlay=$("welcome-overlay");
+  const get=k=>{try{return localStorage.getItem(k);}catch{return null;}};
+  const set=(k,v)=>{try{localStorage.setItem(k,v);}catch{}};
+  const remove=k=>{try{localStorage.removeItem(k);}catch{}};
+  let profile={};
+  try{profile=JSON.parse(get("yildizay-v19-profile")||"{}")||{};}catch{}
+  if(typeof profile!=="object"||Array.isArray(profile))profile={};
+  if(!profile.name)profile.name=get("yildizay-user")||"";
+  const engine=createYildizEngine(profile);
+  let pitch=Number(get("yildizay-pitch")||1.2), rate=Number(get("yildizay-rate")||1.2), battery=null, busy=false;
+  pitch=Number.isFinite(pitch)?Math.max(.5,Math.min(2,pitch)):1.2;
+  rate=Number.isFinite(rate)?Math.max(.5,Math.min(2,rate)):1.2;
+  const speech=window.speechSynthesis;
+  function speak(text){
+    if(!speech||typeof SpeechSynthesisUtterance!=="function")return;
+    const u=new SpeechSynthesisUtterance(String(text).replace(/\*\*/g,""));
+    u.lang="tr-TR";u.pitch=pitch;u.rate=rate;
+    try{speech.cancel();speech.speak(u);}catch{}
+  }
+  function message(text,bot=true,link=null,voice=true){
+    const div=document.createElement("div");div.className="message "+(bot?"bot-msg":"user-msg");
+    const tag=document.createElement("span");tag.className="name-tag "+(bot?"bot-tag":"user-tag");tag.textContent=bot?"YıldızAY":"Siz";
+    const body=document.createElement("span");body.className="message-text";body.textContent=String(text);body.style.whiteSpace="pre-wrap";body.style.overflowWrap="anywhere";
+    div.append(tag,body);
+    if(link){
+      try{
+        const url=new URL(link.url,location.href);
+        if(url.protocol==="https:"||url.protocol==="tel:"||(url.origin===location.origin&&url.protocol===location.protocol)){
+          const a=document.createElement("a");a.className="message-action";a.textContent=link.label;a.href=url.href;
+          if(url.protocol==="https:"&&url.origin!==location.origin){a.target="_blank";a.rel="noopener noreferrer";}
+          div.append(a);
+        }
+      }catch{}
+    }
+    chat.append(div);while(chat.children.length>100)chat.firstElementChild.remove();
+    chat.scrollTop=chat.scrollHeight;if(bot&&voice)speak(text);
+  }
+  function store(reset){
+    if(reset){remove("yildizay-v19-profile");remove("yildizay-user");remove("yildizay-son-mesaj");}
+    else set("yildizay-v19-profile",JSON.stringify(engine.profile()));
+  }
+  async function json(url){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+    try{const res=await fetch(url,{signal:controller.signal});if(!res.ok)throw Error("HTTP "+res.status);return await res.json();}
+    finally{clearTimeout(timer);}
+  }
+  const weatherCodes={0:"açık",1:"çoğunlukla açık",2:"parçalı bulutlu",3:"kapalı",45:"sisli",48:"kırağılı sis",51:"hafif çisenti",53:"çisenti",55:"yoğun çisenti",56:"donan çisenti",57:"donan çisenti",61:"hafif yağmur",63:"yağmur",65:"şiddetli yağmur",66:"donan yağmur",67:"donan yağmur",71:"hafif kar",73:"kar",75:"yoğun kar",77:"kar taneleri",80:"hafif sağanak",81:"sağanak",82:"şiddetli sağanak",85:"kar sağanağı",86:"yoğun kar sağanağı",95:"gök gürültülü fırtına",96:"dolu olasılıklı fırtına",99:"dolu olasılıklı şiddetli fırtına"};
+  async function weather(query,day){
+    const geo=new URL("https://geocoding-api.open-meteo.com/v1/search");
+    geo.search=new URLSearchParams({name:query,count:"5",language:"tr",format:"json"});
+    const g=await json(geo);const places=g.results||[];
+    if(!places.length)return {text:"Bu konumu bulamadım. Şehir veya ilçe adını daha açık yazabilirsin."};
+    const p=places.find(x=>x.country_code==="TR")||places[0];
+    const endpoint=new URL("https://api.open-meteo.com/v1/forecast");
+    endpoint.search=new URLSearchParams({latitude:String(p.latitude),longitude:String(p.longitude),current:"temperature_2m,weather_code,wind_speed_10m",daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",timezone:"auto",forecast_days:"2"});
+    const data=await json(endpoint);const label=[p.name,p.admin1,p.country].filter((x,i,a)=>x&&a.indexOf(x)===i).join(", ");
+    if(day==="tomorrow"){
+      const d=data.daily;if(!d||!Number.isFinite(d.temperature_2m_max?.[1]))throw Error("forecast missing");
+      return {text:label+" için yarın ("+d.time[1]+") tahmini: "+(weatherCodes[d.weather_code[1]]||"durum belirsiz")+". En düşük "+d.temperature_2m_min[1]+" °C, en yüksek "+d.temperature_2m_max[1]+" °C. "+(Number.isFinite(d.precipitation_probability_max?.[1])?"Yağış olasılığı en fazla %"+d.precipitation_probability_max[1]+". ":"")+"Kaynak: Open-Meteo."};
+    }
+    const c=data.current;if(!c||!Number.isFinite(c.temperature_2m))throw Error("weather missing");
+    return {text:label+" için şu an "+c.temperature_2m+" °C, hava "+(weatherCodes[c.weather_code]||"durum belirsiz")+". Rüzgâr "+c.wind_speed_10m+" km/sa. Kaynak: Open-Meteo."};
+  }
+  async function research(query){
+    const search=new URL("https://tr.wikipedia.org/w/api.php");
+    search.search=new URLSearchParams({action:"query",generator:"search",gsrsearch:query,gsrnamespace:"0",gsrlimit:"3",prop:"extracts|info",inprop:"url",exintro:"1",explaintext:"1",exchars:"1100",format:"json",formatversion:"2",origin:"*"});
+    const data=await json(search),pages=(data.query?.pages||[]).filter(x=>typeof x.extract==="string"&&x.extract.trim()).sort((a,b)=>(a.index||99)-(b.index||99));
+    if(!pages.length)return {text:"Wikipedia'da uygun bir özet bulamadım. Konunun başka bir adını deneyebilirsin."};
+    const page=pages[0], url="https://tr.wikipedia.org/?curid="+encodeURIComponent(page.pageid);
+    return {text:page.title+"\n\n"+page.extract+"\n\nKaynak: Türkçe Wikipedia (CC BY-SA; ayrıntılar kaynak sayfada).",link:{label:"Kaynağı aç",url}};
+  }
+  async function submit(){
+    if(busy)return;const text=input.value.trim();if(!text)return;
+    input.value="";message(text,false,null,false);busy=true;send.disabled=true;mic.disabled=true;
+    try{
+      const answer=engine.answer(text,{battery});store(answer.reset);
+      if(answer.reset){chat.replaceChildren();}
+      if(answer.tool){
+        message(answer.text,true,null,false);
+        try{const r=answer.tool==="weather"?await weather(answer.query,answer.day):await research(answer.query);message(r.text,true,r.link);}
+        catch{message("Bilgi servisine şu anda bağlanamadım. İnternet bağlantını kontrol edip tekrar deneyebilirsin.");}
+      }else message(answer.text,true,answer.link);
+    }catch{message("İsteğini işlerken bir sorun oluştu. Tekrar deneyebilirsin.");}
+    finally{busy=false;send.disabled=false;mic.disabled=!recognition;}
+  }
+  if(navigator.getBattery)navigator.getBattery().then(b=>{const update=()=>{battery=Math.round(b.level*100);};update();b.addEventListener("levelchange",update);}).catch(()=>{});
+  const pitchEl=$("pitch-range"),rateEl=$("rate-range");
+  pitchEl.value=pitch;rateEl.value=rate;$("p-val").textContent=pitch;$("r-val").textContent=rate;
+  pitchEl.addEventListener("input",()=>{pitch=Number(pitchEl.value);$("p-val").textContent=pitch;set("yildizay-pitch",pitch);});
+  rateEl.addEventListener("input",()=>{rate=Number(rateEl.value);$("r-val").textContent=rate;set("yildizay-rate",rate);});
+  $("settings-btn").addEventListener("click",()=>{const p=$("settings-panel");p.style.display=p.style.display==="block"?"none":"block";});
+  overlay.addEventListener("click",()=>{overlay.style.display="none";message(engine.state.name?"Tekrar hoş geldin, "+engine.state.name+"! Bugün ne yapıyoruz?":"Merhaba! Ben YıldızAY V19. Sohbet edebilir, hesaplayabilir ve araştırabilirim.");},{once:true});
+  let recognition=null;
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(Recognition){try{recognition=new Recognition();recognition.lang="tr-TR";recognition.onresult=e=>{input.value=e.results[0][0].transcript;submit();};recognition.onend=()=>mic.classList.remove("listening");recognition.onerror=()=>mic.classList.remove("listening");mic.addEventListener("click",()=>{if(busy)return;try{recognition.start();mic.classList.add("listening");}catch{}});}catch{recognition=null;}}
+  if(!recognition){mic.disabled=true;mic.title="Bu tarayıcı ses tanımayı desteklemiyor.";}
+  send.addEventListener("click",submit);input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)submit();});
+  if("serviceWorker" in navigator&&location.protocol==="https:"){
+    let hadController=Boolean(navigator.serviceWorker.controller),notified=false;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(hadController&&!notified){
+        notified=true;
+        message("Yeni bir sürüm hazır. Sohbetini bitirdikten sonra sayfayı yenileyebilirsin.",true,null,false);
+      }
+      hadController=true;
     });
-}
-
-// --- YARDIMCI ARAÇLAR ---
-function emojiTemizle(text) { return text.replace(/([\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDC00-\uDFFF])/g, ''); }
-
-function konustur(metin) {
-    // Derece işaretini sesli okuma için düzelt
-    let temizMetin = emojiTemizle(metin).replace(/\*\*/g, "").replace(/°C/g, " derece");
-    const utterance = new SpeechSynthesisUtterance(temizMetin);
-    utterance.lang = 'tr-TR';
-    utterance.pitch = voicePitch;
-    utterance.rate = voiceRate;
-    window.speechSynthesis.speak(utterance);
-}
-
-function botEkle(mesaj, seslendir = true) {
-    const div = document.createElement('div');
-    div.className = 'message bot-msg';
-    div.innerHTML = `<span class="name-tag bot-tag">YıldızAY</span>${mesaj}`;
-    chatContainer.appendChild(div);
-    chatContainer.scrollTop = chatContainer.scrollHeight;
-    if(seslendir) konustur(mesaj);
-}
-
-// Basit Matematik (Eval)
-function matematikMotoru(input) {
-    let temiz = input.toLowerCase().replace(/x/g, '*').replace(/çarpı/g, '*').replace(/artı/g, '+').replace(/eksi/g, '-').replace(/bölü/g, '/');
-    let formul = temiz.match(/[0-9+\-*/(). ]+/);
-    if (formul && formul[0].trim().length >= 3) {
-        try {
-            let sonuc = Function('"use strict";return (' + formul[0] + ')')();
-            if (sonuc !== undefined && !isNaN(sonuc)) {
-                let son = Number.isInteger(sonuc) ? sonuc : sonuc.toFixed(2);
-                return `İşlem sonucu: ${formul[0].trim()} = ${son} 🔢✨`;
-            }
-        } catch (e) { return null; }
-    }
-    return null;
-}
-
-// Olay Dinleyicileri
-settingsBtn.onclick = () => { settingsPanel.style.display = settingsPanel.style.display === 'block' ? 'none' : 'block'; };
-document.getElementById('pitch-range').oninput = (e) => { voicePitch = e.target.value; document.getElementById('p-val').innerText = voicePitch; localStorage.setItem('yildizay-pitch', voicePitch); };
-document.getElementById('rate-range').oninput = (e) => { voiceRate = e.target.value; document.getElementById('r-val').innerText = voiceRate; localStorage.setItem('yildizay-rate', voiceRate); };
-
-overlay.addEventListener('click', () => {
-    window.speechSynthesis.speak(new SpeechSynthesisUtterance(""));
-    overlay.style.display = 'none';
-    let selamlama = userName ? `Tekrar hoş geldiniz ${userName}! ` : "Merhaba! ";
-    botEkle(selamlama + "SONSUZ.AY asistanı YıldızAY hizmetinizde. 😊");
-});
-
-// --- ANA GÖNDER FONKSİYONU ---
-function gonder() {
-    const text = userInput.value.trim();
-    if (!text) return;
-
-    // İsim Değiştirme
-    if (text.toLowerCase().startsWith("adım ") || text.toLowerCase().startsWith("ismim ")) {
-        let yeniIsim = text.replace(/adım|ismim/gi, "").trim(); 
-        if(yeniIsim) {
-            userName = yeniIsim;
-            localStorage.setItem('yildizay-user', userName);
-            botEkle("Memnun oldum " + userName + "! 😊");
-            userInput.value = "";
-            return;
-        }
-    }
-
-    const uDiv = document.createElement('div');
-    uDiv.className = 'message user-msg';
-    uDiv.innerHTML = `<span class="name-tag user-tag">Siz</span>${text}`;
-    chatContainer.appendChild(uDiv);
-    userInput.value = "";
-    chatContainer.scrollTop = chatContainer.scrollHeight;
-
-    setTimeout(() => {
-        let kucuk = text.toLowerCase();
-        let yanit = "";
-        let bulundu = false;
-
-        // Hafıza Kaydı
-        if (kucuk.includes("nerede kaldık") || kucuk.includes("en son ne")) {
-            botEkle(`En son şundan bahsediyorduk: "${sonKonu}" 🧠`);
-            return;
-        }
-        sonKonu = text;
-        localStorage.setItem('yildizay-son-mesaj', sonKonu);
-
-        // --- 1. WEB KOMUTLARI (WHATSAPP/YOUTUBE AÇMA) ---
-        // (komut.js dosyası varsa çalışır)
-        if (typeof komutIsle !== 'undefined') {
-            let komutSonucu = komutIsle(text);
-            if (komutSonucu) {
-                botEkle(komutSonucu);
-                return; // Komut bulunduysa çık
-            }
-        }
-
-        // --- 2. HAVA DURUMU KONTROLÜ ---
-        if (kucuk.includes("hava") || kucuk.includes("sıcaklık") || kucuk.includes("derece")) {
-            let sehir = text.replace(/hava|durumu|nasıl|kaç|derece|sıcaklık|bugün|yarın|da|de|ta|te/gi, "").trim();
-            if (!sehir && aktifBaglam.yer) sehir = aktifBaglam.yer;
-
-            if (sehir.length > 2) {
-                aktifBaglam.yer = sehir;
-                botEkle(`${sehir} için hava durumu bakılıyor... 🌤️`);
-                if(typeof havaDurumuOgren === 'function') {
-                    havaDurumuOgren(sehir).then(cevap => {
-                        if(cevap) botEkle(cevap);
-                        else botEkle("Bu konumu bulamadım. Şehir veya ilçe ismi yazdığından emin misin? 🤔");
-                    });
-                } else {
-                    botEkle("Hava durumu modülü (hava.js) yüklü değil! ⚠️");
-                }
-                return;
-            }
-        }
-
-        // --- 3. MANUEL ARAŞTIRMA ---
-        if (kucuk.startsWith("ara ")) {
-            let aranacak = text.substring(4).trim();
-            arastirmaYap(aranacak);
-            return;
-        }
-
-        // --- 4. MANTIK ÇÖZÜCÜ ---
-        if (typeof mantikCozucu !== 'undefined') {
-            let mantikSonucu = mantikCozucu(text);
-            if (mantikSonucu) {
-                botEkle(mantikSonucu);
-                return;
-            }
-        }
-
-        // --- 5. KÜTÜPHANE TARAMA ---
-        function cevapAra(hedefKutuphane) {
-            for (let anahtar in hedefKutuphane) {
-                if (kucuk.includes(anahtar)) {
-                    let deger = hedefKutuphane[anahtar];
-                    if (Array.isArray(deger)) return deger[Math.floor(Math.random() * deger.length)];
-                    else if (deger === "FONKSIYON_SAAT") return "Şu an saat " + new Date().toLocaleTimeString('tr-TR', {hour: '2-digit', minute:'2-digit'});
-                    else if (deger === "FONKSIYON_PIL") return "Pil seviyesi %" + currentBattery;
-                    else if (deger === "FONKSIYON_TARIH") return "Bugün: " + new Date().toLocaleDateString('tr-TR', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'});
-                    else return deger;
-                }
-            }
-            return null;
-        }
-
-        if (typeof sohbetKutuphanesi !== 'undefined') { yanit = cevapAra(sohbetKutuphanesi); if (yanit) bulundu = true; }
-        if (!bulundu && typeof kütüphane !== 'undefined') { yanit = cevapAra(kütüphane); if (yanit) bulundu = true; }
-        if (bulundu) { botEkle(yanit); return; }
-
-        // --- 6. SON ÇARELER ---
-        let soruKalibi = false;
-        let aranacakKelime = "";
-        const ekler = [" kimdir", " nedir", " neresi", " kim", " ne", " hakkında bilgi"];
-        for (let ek of ekler) {
-            if (kucuk.endsWith(ek)) {
-                aranacakKelime = text.slice(0, -ek.length).trim();
-                soruKalibi = true;
-                break;
-            }
-        }
-        if (soruKalibi && aranacakKelime.length > 1) { arastirmaYap(aranacakKelime); return; }
-
-        const mat = matematikMotoru(text);
-        if (mat) botEkle(mat);
-        else botEkle("Bunu hafızamda bulamadım. İnternette aratmak için 'ara [kelime]' yazabilirsin! 🛠️");
-
-    }, 600);
-}
-
-// Araştırma
-function arastirmaYap(kelime) {
-    if(kelime && typeof wikipediaAra === 'function') {
-        botEkle(`"${kelime}" araştırılıyor... 🔎`);
-        wikipediaAra(kelime).then(cevabi => botEkle(cevabi));
-    } else {
-        botEkle("Araştırma modülü eksik!");
-    }
-}
-
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-if(SpeechRecognition) {
-    const recognition = new SpeechRecognition();
-    recognition.lang = 'tr-TR';
-    micBtn.onclick = () => { recognition.start(); micBtn.classList.add('listening'); };
-    recognition.onresult = (event) => { userInput.value = event.results[0][0].transcript; micBtn.classList.remove('listening'); gonder(); };
-    recognition.onend = () => { micBtn.classList.remove('listening'); };
-}
-
-sendBtn.addEventListener('click', gonder);
-userInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') gonder(); });
-const updateHeight = () => { document.documentElement.style.setProperty('--app-height', `${window.innerHeight}px`); };
-window.addEventListener('resize', updateHeight);
-updateHeight();
+    navigator.serviceWorker.register("../sw.js").catch(()=>{});
+  }
+  const updateHeight=()=>document.documentElement.style.setProperty("--app-height",window.innerHeight+"px");
+  window.addEventListener("resize",updateHeight);updateHeight();
+})();

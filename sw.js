@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sonsuzay-v5-cosmic';
+const CACHE_NAME = 'sonsuzay-v5.1-yildizay-v19';
 const urlsToCache = [
   './',
   './index.html',
@@ -9,17 +9,20 @@ const urlsToCache = [
   './hikayeler/index.html',
   './web-uygulamalar/index.html',
   './oyunlar-web/index.html',
-  './yildizay-web/index.html'
+  './yildizay-web/index.html',
+  './yildizay-web/',
+  './yildizay-web/style.css?v=19',
+  './yildizay-web/zeka.js?v=19',
+  './yildizay-web/motor.js?v=19'
 ];
 
 // Servis işçisi yüklendiğinde
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       console.log('Yeni Sistem Önbelleğe Alınıyor...');
-      return cache.addAll(urlsToCache);
-    })
+      return cache.addAll(urlsToCache.map(url => new Request(url, {cache: 'reload'})));
+    }).then(() => self.skipWaiting())
   );
 });
 
@@ -35,9 +38,8 @@ self.addEventListener('activate', (event) => {
           }
         })
       );
-    })
+    }).then(() => self.clients.claim())
   );
-  event.waitUntil(self.clients.claim());
 });
 
 // İstekleri karşıla (Önce önbellek, yoksa ağ)
