@@ -2,25 +2,36 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>YıldızAY - SONSUZ.AY Modüler</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>YıldızAY V19 - SONSUZ.AY</title>
 
-    <link rel="icon" type="image/png" href="site_simge.png">
+    <link rel="icon" type="image/png" href="../site_simge.png">
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=19">
+    <style>
+        *{box-sizing:border-box}
+        input[type="text"]{min-width:0}
+        .message{flex-shrink:0;overflow-wrap:anywhere}
+        .message-action{display:block;margin-top:10px;padding:10px 12px;border:1px solid #48a4c5;border-radius:10px;color:#c2eeff;text-decoration:none}
+        button:disabled{opacity:.45;cursor:default}
+        button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #9de6ff;outline-offset:3px}
+        #welcome-overlay{border:0;color:#fff;font-family:inherit}
+        #settings-panel{max-width:calc(100% - 40px)}
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+    </style>
 </head>
 <body>
 
-<div id="welcome-overlay">
+<button type="button" id="welcome-overlay" aria-label="YıldızAY sohbetini başlat">
     <div class="welcome-icon">🌟</div>
     <div style="color: #00e5ff; font-weight: bold; letter-spacing: 2px; margin-top: 20px;">YILDIZAY'I UYANDIR</div>
-</div>
+</button>
 
 <div class="app-wrapper">
     <div class="header">
         <div style="width: 24px;"></div>
-        YıldızAY
-        <button id="settings-btn">⚙️</button>
+        <span>YıldızAY <small style="font-size:.65rem;color:#a2c4dc;text-shadow:none">V19</small></span>
+        <button id="settings-btn" type="button" aria-label="Ses ayarları">⚙️</button>
     </div>
 
     <div id="settings-panel">
@@ -34,58 +45,15 @@
         </div>
     </div>
 
-    <div id="chat-container"></div>
+    <div id="chat-container" role="log" aria-live="polite" aria-label="Sohbet mesajları"></div>
     <div class="input-area">
-        <button id="mic-btn">🎤</button>
-        <input type="text" id="user-input" placeholder="YıldızAY ile konuş..." autocomplete="off">
-        <button id="send-btn">➤</button>
+        <button id="mic-btn" type="button" aria-label="Mikrofon">🎤</button>
+        <input type="text" id="user-input" maxlength="1500" aria-label="Mesaj" placeholder="YıldızAY ile konuş..." autocomplete="off">
+        <button id="send-btn" type="button" aria-label="Mesaj gönder">➤</button>
     </div>
 </div>
 
-<script src="hafiza.js"></script>     
-<script src="sohbet.js"></script>     
-<script src="arastirma.js"></script>  
-<script src="mantik.js"></script>     
-<script src="hava.js"></script>       
-<script src="komut.js"></script>      
-<script src="motor.js"></script>
-
-<script>
-    const welcomeOverlay = document.getElementById('welcome-overlay');
-
-    const wakeUpYildizAY = () => {
-        // 1. WebView ve Mobil Tarayıcı ses kilidini aç
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-        }
-
-        // 2. Ses motorunu ısıt (Dummy Speech)
-        const dummySpeech = new SpeechSynthesisUtterance('');
-        window.speechSynthesis.speak(dummySpeech);
-
-        // 3. Karşılama ekranını yumuşakça kapat
-        if (welcomeOverlay) {
-            welcomeOverlay.style.transition = 'opacity 0.5s ease';
-            welcomeOverlay.style.opacity = '0';
-            setTimeout(() => {
-                welcomeOverlay.style.display = 'none';
-            }, 500);
-        }
-
-        console.log("SONSUZ.AY: YıldızAY ses motoru ve izinler aktif edildi! 🔊🌟");
-
-        // 4. Dinleyicileri temizle (Performans için)
-        document.removeEventListener('click', wakeUpYildizAY);
-        document.removeEventListener('touchstart', wakeUpYildizAY);
-    };
-
-    // İlk dokunuşta her şeyi başlat
-    if (welcomeOverlay) {
-        welcomeOverlay.addEventListener('click', wakeUpYildizAY);
-        welcomeOverlay.addEventListener('touchstart', wakeUpYildizAY);
-    }
-</script>
-
+<script src="zeka.js?v=19"></script>
+<script src="motor.js?v=19"></script>
 </body>
 </html>
