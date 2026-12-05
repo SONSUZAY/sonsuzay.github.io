@@ -12,7 +12,7 @@
     <meta name="say-app-worker" content="/web-uygulamalar/sw-player.js">
     <meta name="say-app-scope" content="/web-uygulamalar/player.html">
     <script defer src="/web-uygulamalar/pwa-app.js?v=1"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
+    <script async src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
     <style>
         :root { --theme-color: #00e5ff; --bg-dark: #121212; }
         * { box-sizing: border-box; transition: all 0.3s ease; -webkit-tap-highlight-color: transparent; }
@@ -335,7 +335,8 @@
                 const item = document.createElement('div');
                 item.className = 'track-item';
                 item.id = 'track-' + index;
-                item.innerHTML = `<div style="margin-right:15px; opacity:0.6;">♪</div><div class="track-name">${file.name}</div>`;
+                const note = document.createElement("div"); note.style.marginRight = "15px"; note.style.opacity = "0.6"; note.textContent = "♪";
+                const trackName = document.createElement("div"); trackName.className = "track-name"; trackName.textContent = file.name; item.append(note, trackName);
                 item.onclick = () => { loadTrack(index); showScreen('player'); };
                 playlistDiv.appendChild(item);
             });
