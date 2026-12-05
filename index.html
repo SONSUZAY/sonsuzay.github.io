@@ -1,297 +1,177 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SONSUZ.AY | Ana Sayfa</title>
-
-    <link rel="icon" type="image/png" href="site_simge.png">
-    <link rel="manifest" href="manifest.json">
-
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1819947444660683"
-         crossorigin="anonymous"></script>
-
-    <style>
-        :root {
-            --primary-green: #39FF14;
-            --primary-blue: #00e5ff;
-            --primary-purple: #b300ff;
-            --primary-orange: #ffaa00;
-            --primary-pink: #FF00FF;
-            --primary-gold: #FFD700;
-            --bg-dark: #090a0f;
-        }
-
-        body {
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            text-align: center;
-            background: radial-gradient(ellipse at bottom, #1b2735 0%, var(--bg-dark) 100%);
-            color: #d1d1f0;
-            margin: 0;
-            padding: 40px 20px;
-            min-height: 100vh;
-            overflow-x: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        /* --- HAREKETLİ YILDIZ EFEKTİ --- */
-        .stars {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            z-index: -1;
-            background: transparent;
-            pointer-events: none;
-        }
-        .star {
-            position: absolute;
-            background: white;
-            border-radius: 50%;
-            animation: twinkle 2s infinite ease-in-out;
-        }
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.2; transform: scale(0.8); }
-            50% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 10px white; }
-        }
-
-        header {
-            margin-bottom: 40px;
-            z-index: 2;
-        }
-
-        h1 {
-            color: var(--primary-green);
-            font-size: 3rem;
-            text-shadow: 0 0 15px var(--primary-green);
-            margin: 0;
-            letter-spacing: 2px;
-        }
-        
-        p.subtitle {
-            margin-top: 10px;
-            color: #aaa;
-            font-size: 1.1rem;
-        }
-
-        /* --- GRID/CARD YAPISI --- */
-        .grid-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 25px;
-            width: 100%;
-            max-width: 1000px;
-            z-index: 2;
-            padding: 20px 0;
-        }
-
-        .card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 30px;
-            padding: 30px;
-            text-decoration: none;
-            color: inherit;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .card:hover {
-            transform: translateY(-10px) scale(1.02);
-            background: rgba(255, 255, 255, 0.08);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
-        }
-
-        .card-icon {
-            width: 80px;
-            height: 80px;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 3rem;
-            transition: transform 0.3s ease;
-        }
-
-        .card:hover .card-icon {
-            transform: rotate(10deg) scale(1.1);
-        }
-
-        .card-title {
-            font-size: 1.4rem;
-            font-weight: 800;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .card-desc {
-            font-size: 0.9rem;
-            color: #aaa;
-            line-height: 1.4;
-        }
-
-        /* Renk Varyasyonları */
-        .card-games { border-bottom: 4px solid var(--primary-green); }
-        .card-games .card-title { color: var(--primary-green); }
-        .card-games:hover { border-color: var(--primary-green); box-shadow: 0 0 20px rgba(57, 255, 20, 0.2); }
-
-        .card-apps { border-bottom: 4px solid var(--primary-blue); }
-        .card-apps .card-title { color: var(--primary-blue); }
-        .card-apps:hover { border-color: var(--primary-blue); box-shadow: 0 0 20px rgba(0, 229, 255, 0.2); }
-
-        .card-market { border-bottom: 4px solid var(--primary-pink); }
-        .card-market .card-title { color: var(--primary-pink); }
-        .card-market:hover { border-color: var(--primary-pink); box-shadow: 0 0 20px rgba(255, 0, 255, 0.2); }
-
-        .card-stories { border-bottom: 4px solid var(--primary-purple); }
-        .card-stories .card-title { color: var(--primary-purple); }
-        .card-stories:hover { border-color: var(--primary-purple); box-shadow: 0 0 20px rgba(179, 0, 255, 0.2); }
-
-        .card-updates { border-bottom: 4px solid var(--primary-orange); }
-        .card-updates .card-title { color: var(--primary-orange); }
-        .card-updates:hover { border-color: var(--primary-orange); box-shadow: 0 0 20px rgba(255, 170, 0, 0.2); }
-
-        .card-yildizay { border-bottom: 4px solid var(--primary-gold); }
-        .card-yildizay .card-title { color: var(--primary-gold); }
-        .card-yildizay:hover { border-color: var(--primary-gold); box-shadow: 0 0 20px rgba(255, 215, 0, 0.2); }
-
-        footer {
-            margin-top: 60px;
-            padding: 30px;
-            color: #666;
-            font-size: 0.9rem;
-            z-index: 2;
-            width: 100%;
-        }
-
-        footer a { color: var(--primary-green); text-decoration: none; font-weight: bold; }
-
-        .play-store-logo {
-            width: 60px;
-            height: auto;
-        }
-
-        #update-toast {
-            visibility: hidden; 
-            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-            background-color: #161b22; color: #fff; padding: 15px 25px; border-radius: 50px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8); display: flex; align-items: center; gap: 15px;
-            z-index: 1000; border: 1px solid var(--primary-green); min-width: 300px; justify-content: space-between;
-        }
-        #update-toast.show { visibility: visible; animation: slideUp 0.5s ease; }
-        @keyframes slideUp { from { bottom: -100px; } to { bottom: 20px; } }
-        #reload-btn { background: var(--primary-green); color: #000; border: none; padding: 8px 15px; border-radius: 20px; font-weight: bold; cursor: pointer; transition: 0.2s; }
-
-        @media (max-width: 600px) {
-            h1 { font-size: 2.2rem; }
-            .grid-container { grid-template-columns: 1fr; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080e20">
+  <meta name="description" content="SONSUZ.AY dijital evreni: YıldızAY yapay zekâ asistanı, web oyunları, dijital araçlar, Android uygulamaları ve hikâyeler.">
+  <title>SONSUZ.AY | Ana Sayfa</title>
+  <link rel="icon" type="image/png" href="site_simge.png">
+  <link rel="manifest" href="manifest.json">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1819947444660683" crossorigin="anonymous"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#080e20;--surface:#111c32;--text:#f4f7ff;--muted:#a9b8d1;--accent:#a8baff;--line:#27344d;--max:1160px}
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:24px}
+    body{margin:0;min-height:100vh;min-width:0;background:radial-gradient(ellipse at 85% 0%,#172b55 0,transparent 44%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
+    a{color:inherit;text-decoration:none}
+    a:focus-visible,button:focus-visible{outline:3px solid #b7c8ff;outline-offset:4px}
+    button{font:inherit}
+    .shell{width:min(var(--max),calc(100% - 64px));margin-inline:auto}
+    .skip{position:absolute;top:12px;left:12px;z-index:10;transform:translateY(-160%);background:#fff;color:#10182d;padding:12px;border-radius:8px}
+    .skip:focus{transform:none}
+    .header{border-bottom:1px solid #a0b6e51e;background:#080e2090}
+    .nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:inline-flex;align-items:center;gap:12px;font-size:1rem;letter-spacing:.11em;font-weight:750;white-space:nowrap}
+    .brand img{width:42px;height:42px;object-fit:contain;border-radius:11px}
+    .brand .dot{color:#91b8ff}
+    .nav-links{display:flex;align-items:center;gap:25px;color:var(--muted);font-size:.92rem;font-weight:550}
+    .nav-links a:hover,.footer a:hover{color:var(--text)}
+    .nav-links .active{color:var(--text)}
+    .menu-toggle{display:none;border:1px solid var(--line);border-radius:10px;padding:8px 11px;min-width:44px;min-height:44px;background:var(--surface);color:var(--text);cursor:pointer}
+    .hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:370px;padding:60px 48px;margin-top:28px;border:1px solid #627dbb30;border-radius:26px;overflow:hidden;background:radial-gradient(ellipse at 82% 45%,#29467770,transparent 61%),linear-gradient(115deg,#101a32,#10152b 70%,#17264a)}
+    .hero::before{content:"";position:absolute;inset:0;z-index:-2;opacity:.62;background-image:radial-gradient(circle,#b7d2ff 0 1px,transparent 1.7px),radial-gradient(circle,#a59ffb 0 .6px,transparent 1.3px),radial-gradient(circle,#ffffff 0 .7px,transparent 1.4px);background-size:127px 119px,79px 103px,199px 149px;background-position:21px 35px,40px 2px,19px 47px;mask-image:linear-gradient(90deg,transparent,#000 70%)}
+    .hero-copy{position:relative;z-index:1;max-width:610px}
+    .eyebrow{display:flex;align-items:center;gap:9px;margin:0 0 15px;color:#bed0ff;font-size:.75rem;font-weight:750;letter-spacing:.18em}
+    .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#a9c8ff;box-shadow:0 0 14px #a9c8ff}
+    h1{font-size:clamp(2.55rem,5.6vw,4.5rem);line-height:1.04;letter-spacing:-.045em;margin:0 0 19px;font-weight:750}
+    h1 span{display:block;color:#b6c8ff}
+    .hero-copy>p:not(.eyebrow){max-width:470px;font-size:1.04rem;color:#bdcbe3;margin:0 0 25px}
+    .hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .cta{display:inline-flex;gap:20px;align-items:center;justify-content:center;min-height:46px;padding:11px 19px;border-radius:11px;background:#b9caff;color:#101a33;font-weight:750;font-size:.92rem;transition:background .2s,transform .2s}
+    .cta:hover{background:#d8e2ff;transform:translateY(-2px)}
+    .install{background:transparent;border:1px solid #8da6dd66;color:#e1eaff;cursor:pointer;min-height:46px;border-radius:11px;padding:10px 15px;font-size:.9rem}
+    [hidden]{display:none!important}
+    .cosmos{position:absolute;z-index:-1;right:9%;top:50%;width:300px;aspect-ratio:1;transform:translateY(-50%);pointer-events:none}
+    .planet{position:absolute;inset:15%;border-radius:50%;background:radial-gradient(circle at 29% 24%,#c0d9ff 0,#718fda 17%,#334e8f 36%,#15274f 60%,#090f24 81%);box-shadow:-12px -9px 45px #8baaff44,inset 2px 2px 11px #e3edff50;animation:planet-glow 9s ease-in-out infinite}
+    .orbit{position:absolute;inset:5%;border:1px solid #b9c9ff66;border-radius:50%;transform:rotate(-32deg) scaleX(1.45) scaleY(.46)}
+    .orbit.alt{transform:rotate(48deg) scaleX(1.15) scaleY(.76);border-color:#b4c6fa30}
+    .satellite{position:absolute;left:8%;top:70%;width:7px;height:7px;background:#dce8ff;border-radius:50%;box-shadow:0 0 14px #bdcfff}
+    @keyframes planet-glow{50%{box-shadow:-12px -9px 65px #8baaff66,inset 2px 2px 11px #e3edff50}}
+    .projects{padding-block:37px 48px}
+    .section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
+    h2{font-size:clamp(1.3rem,3vw,1.85rem);letter-spacing:-.025em;margin:0}
+    .section-heading p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+    .count{color:var(--muted);font-size:.73rem;font-weight:650;letter-spacing:.12em;white-space:nowrap}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+    .card{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:162px;padding:19px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#14213a,#0e182c);transition:transform .2s,border-color .2s,background .2s}
+    .card:hover{transform:translateY(-3px);border-color:var(--card-accent);background:#182742}
+    .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+    .card-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:12px;background:#b4c6ff10;color:var(--card-accent)}
+    .card-icon svg{width:25px;height:25px}
+    .arrow{color:#9eafcf;font-size:1.25rem;line-height:1}
+    .card h3{font-size:1.05rem;line-height:1.25;margin:0;font-weight:680;overflow-wrap:break-word}
+    .card p{margin:0;font-size:.88rem;line-height:1.45;color:var(--muted);overflow-wrap:break-word}
+    .card.featured{border-color:#c3a45c70;background:linear-gradient(145deg,#252638,#111b30)}
+    .card.featured:hover{border-color:var(--card-accent)}
+    .footer{border-top:1px solid var(--line);padding-block:24px 30px;color:var(--muted);font-size:.83rem}
+    .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .footer-brand{color:var(--text);font-weight:700;letter-spacing:.1em}
+    .footer p{margin:4px 0 0}
+    .footer-links{display:flex;gap:20px;flex-wrap:wrap}
+    #update-toast{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:20;width:min(440px,calc(100% - 24px));display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #6379aa;background:#172640;padding:12px 14px;border-radius:14px;box-shadow:0 12px 35px #0008;color:var(--text);font-size:.86rem}
+    #reload-btn{border:0;background:#c1d0ff;color:#111b33;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;min-height:44px}
+    @media(max-width:760px){
+      .shell{width:calc(100% - 32px)}
+      .nav{min-height:64px;gap:10px;flex-wrap:wrap;padding-block:9px}
+      .brand img{width:36px;height:36px}.brand{font-size:.93rem;gap:9px}
+      .nav-links{width:100%;gap:8px;flex-wrap:wrap;padding-bottom:5px}
+      .nav-links a{padding:10px}
+      .js .menu-toggle{display:inline-grid;place-items:center}
+      .js .nav-links:not(.open){display:none}
+      .hero{min-height:270px;margin-top:16px;padding:29px 20px;border-radius:20px}
+      .hero-copy{max-width:100%}
+      h1{font-size:clamp(2rem,7vw,3rem);margin-bottom:12px}
+      .eyebrow{font-size:.68rem;margin-bottom:12px}
+      .hero-copy>p:not(.eyebrow){font-size:.9rem;max-width:290px;margin-bottom:18px}
+      .cosmos{width:180px;right:-36px;top:37%;opacity:.56}
+      .cta{min-height:44px;padding:10px 14px;gap:12px;font-size:.85rem}
+      .projects{padding-block:25px 30px}
+      .section-heading{margin-bottom:12px}.section-heading p{font-size:.8rem}
+      .count{font-size:.65rem}
+      .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .card{min-height:136px;padding:12px;border-radius:14px;gap:6px}
+      .card-icon{width:36px;height:36px;border-radius:10px}.card-icon svg{width:22px;height:22px}
+      .card h3{font-size:.95rem}.card p{font-size:.78rem}
+      .footer-inner{align-items:flex-start;flex-direction:column;gap:12px}
+    }
+    @media(max-width:350px){.shell{width:calc(100% - 24px)}.grid{grid-template-columns:1fr}.card{min-height:0}.hero{padding-inline:15px}.count{display:none}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+    @media(hover:none){.card:hover,.cta:hover{transform:none}}
+  </style>
 </head>
 <body>
-    
-    <div class="stars" id="starContainer"></div>
-
-    <header>
-        <h1>SONSUZ.AY</h1>
-        <p class="subtitle">Dijital Evreninize Hoş Geldiniz</p>
-    </header>
-
-    <div class="grid-container">
-        
-        <!-- TÜM OYUNLARIMIZ -->
-        <a href="oyunlar-web/index.html" class="card card-games">
-            <div class="card-icon">🎮</div>
-            <div class="card-title">Oyun Galerisi</div>
-            <div class="card-desc">Eğlenceli ve heyecan verici web tabanlı oyunlarımızı keşfedin.</div>
+  <a class="skip" href="#main">İçeriğe geç</a>
+  <header class="header">
+    <nav class="nav shell" aria-label="Ana menü">
+      <a class="brand" href="./" aria-label="SONSUZ.AY ana sayfa"><img src="site_simge.png" width="42" height="42" alt=""><span>SONSUZ<span class="dot">.</span>AY</span></a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="nav-links"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="nav-links" id="nav-links"><a class="active" href="./" aria-current="page">Ana Sayfa</a><a href="#projeler">Projeler</a><a href="guncellemeler.html">Güncellemeler</a><a href="mailto:sonsuzay.as1@gmail.com">İletişim</a></div>
+    </nav>
+  </header>
+  <main id="main" class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="cosmos" aria-hidden="true"><div class="orbit alt"></div><div class="planet"></div><div class="orbit"></div><div class="satellite"></div></div>
+      <div class="hero-copy">
+        <p class="eyebrow">DİJİTAL EVREN</p>
+        <h1 id="hero-title">Geleceği <span>birlikte keşfet.</span></h1>
+        <p>Yapay zekâ, oyunlar ve dijital deneyimler. Sonsuz olasılıklar, tek bir evrende.</p>
+        <div class="hero-actions"><a class="cta" href="#projeler">Evreni keşfet <span aria-hidden="true">↓</span></a><button class="install" id="install-btn" hidden type="button">Uygulamayı yükle</button></div>
+      </div>
+    </section>
+    <section class="projects" id="projeler" aria-labelledby="projects-title">
+      <div class="section-heading"><div><h2 id="projects-title">Dijital dünyamız</h2><p>Sana uygun deneyimi keşfet.</p></div><span class="count">06 / KATEGORİ</span></div>
+      <div class="grid">
+        <a class="card featured" href="yildizay-web/index.html" style="--card-accent:#f1c87b">
+          <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 14.8 9.2 22 12l-7.2 2.8L12 21.5l-2.8-6.7L2 12l7.2-2.8Z"/><path d="m19 3 .8 2.2L22 6l-2.2.8L19 9"/></svg></div><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>YıldızAY</h3><p>Her an yanında olan akıllı yapay zekâ asistanı.</p>
         </a>
-
-        <!-- WEB UYGULAMALARI -->
-        <a href="web-uygulamalar/index.html" class="card card-apps">
-            <div class="card-icon">⚡</div>
-            <div class="card-title">Web Araçları</div>
-            <div class="card-desc">Müzik çalar, saat ve günlük hayatınızı kolaylaştıracak dijital araçlar.</div>
+        <a class="card" href="oyunlar-web/index.html" style="--card-accent:#81e0b1">
+          <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="5"/><path d="M7 10v5m-2.5-2.5h5m6-2h.01m3 4h.01"/></svg></div><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Oyun Galerisi</h3><p>Eğlenceli web oyunlarıyla yeni dünyaları keşfet.</p>
         </a>
-
-        <!-- YILDIZAY ASİSTAN -->
-        <a href="yildizay-web/index.html" class="card card-yildizay">
-            <div class="card-icon">🌟</div>
-            <div class="card-title">YıldızAY</div>
-            <div class="card-desc">Sohbet edebilen, her an yanınızda olan akıllı yapay zeka asistanınız.</div>
+        <a class="card" href="web-uygulamalar/index.html" style="--card-accent:#83ceff">
+          <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-8z"/></svg></div><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Web Araçları</h3><p>Müzik çalar, saat ve günlük dijital araçlar.</p>
         </a>
-
-        <!-- GOOGLE PLAY MARKET -->
-        <a href="play-uygulamalar/index.html" class="card card-market">
-            <div class="card-icon">
-                <img src="https://www.gstatic.com/android/market_images/web/play_prism_hlock_2x.png" class="play-store-logo" alt="Google Play">
-            </div>
-            <div class="card-title">Mobil Market</div>
-            <div class="card-desc">Android uygulamalarımızı doğrudan Google Play Store'dan indirin.</div>
+        <a class="card" href="play-uygulamalar/index.html" style="--card-accent:#8bdad6">
+          <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16l14-8z"/><path d="m6 4 10 10M6 20l10-10"/></svg></div><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Mobil Market</h3><p>Android uygulamalarımızı Google Play'de keşfet.</p>
         </a>
-
-        <!-- SONSUZ HİKAYELER -->
-        <a href="hikayeler/index.html" class="card card-stories">
-            <div class="card-icon">📖</div>
-            <div class="card-title">Hikayeler</div>
-            <div class="card-desc">Gizemli dünyalara kapı açan, sürükleyici dijital hikaye koleksiyonu.</div>
+        <a class="card" href="hikayeler/index.html" style="--card-accent:#c0afff">
+          <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5C9 2 3 3 3 3v16s6-1 9 2c3-3 9-2 9-2V3s-6-1-9 2zm0 0v16"/></svg></div><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Hikayeler</h3><p>Sürükleyici dijital hikâyelerin dünyasına gir.</p>
         </a>
-
-        <!-- GÜNCELLEMELER -->
-        <a href="guncellemeler.html" class="card card-updates">
-            <div class="card-icon">🔄</div>
-            <div class="card-title">Güncellemeler</div>
-            <div class="card-desc">En son yenilikler ve gelecek planlarımız hakkında detaylar.</div>
+        <a class="card" href="guncellemeler.html" style="--card-accent:#f2a88b">
+          <div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a9 9 0 0 0-15-3L2 8m0-6v6h6m-4 8a9 9 0 0 0 15 3l3-3m0 6v-6h-6"/></svg></div><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Güncellemeler</h3><p>En son yenilikler ve gelecek planlarımız.</p>
         </a>
-
-    </div>
-
-    <footer>
-        <p>&copy; 2025 SONSUZ.AY - Tüm Hakları Saklıdır.</p>
-        <p>
-            <a href="gizlilik-politikasi.html">Gizlilik Politikası</a> |
-            <a href="mailto:sonsuzay.as1@gmail.com">İletişim</a>
-        </p>
-    </footer>
-
-    <div id="update-toast">
-        <span>🚀 Yeni güncelleme mevcut!</span>
-        <button id="reload-btn" onclick="window.location.reload()">YÜKLE</button>
-    </div>
-
-    <script>
-        // --- SERVİS WORKER ---
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js').then(function(reg) {
-                reg.onupdatefound = function() {
-                    var installingWorker = reg.installing;
-                    installingWorker.onstatechange = function() {
-                        if (installingWorker.state === 'installed') {
-                            if (navigator.serviceWorker.controller) { document.getElementById('update-toast').classList.add('show'); }
-                        }
-                    };
-                };
-            }).catch(function(err) { console.log('Service Worker hatası:', err); });
-        }
-
-        // Yıldız oluşturma kodu
-        const container = document.getElementById('starContainer');
-        for(let i=0; i<60; i++) {
-            const star = document.createElement('div');
-            star.className = 'star';
-            star.style.left = Math.random() * 100 + '%';
-            star.style.top = Math.random() * 100 + '%';
-            star.style.width = Math.random() * 3 + 'px';
-            star.style.height = star.style.width;
-            star.style.animationDuration = 2 + Math.random() * 3 + 's';
-            star.style.animationDelay = Math.random() * 2 + 's';
-            container.appendChild(star);
-        }
-    </script>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="shell footer-inner"><div><span class="footer-brand">SONSUZ.AY</span><p>© <span id="year">2026</span> SONSUZ.AY · Tüm hakları saklıdır.</p></div><div class="footer-links"><a href="gizlilik-politikasi.html">Gizlilik Politikası</a><a href="mailto:sonsuzay.as1@gmail.com">İletişim</a></div></div></footer>
+  <div id="update-toast" hidden role="status"><span>Yeni güncelleme hazır.</span><button id="reload-btn" type="button">Yenile</button></div>
+  <script>
+    document.documentElement.classList.add('js');
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const menu = document.getElementById('menu-toggle');
+    const links = document.getElementById('nav-links');
+    function closeMenu(){links.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Menüyü aç');}
+    menu.addEventListener('click',()=>{if(links.classList.contains('open')){closeMenu();}else{links.classList.add('open');menu.setAttribute('aria-expanded','true');menu.setAttribute('aria-label','Menüyü kapat');}});
+    links.addEventListener('click',event=>{if(event.target.closest('a'))closeMenu();});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&links.classList.contains('open')){closeMenu();menu.focus();}});
+    let installPrompt;
+    const installButton=document.getElementById('install-btn');
+    window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installButton.hidden=false;});
+    installButton.addEventListener('click',async()=>{if(!installPrompt)return;const prompt=installPrompt;installPrompt=null;installButton.hidden=true;try{await prompt.prompt();}catch(error){console.warn('Yükleme istemi açılamadı:',error);}});
+    window.addEventListener('appinstalled',()=>{installPrompt=null;installButton.hidden=true;});
+    if('serviceWorker' in navigator){
+      const toast=document.getElementById('update-toast');
+      let hadController=Boolean(navigator.serviceWorker.controller);
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)toast.hidden=false;hadController=true;});
+      navigator.serviceWorker.register('sw.js').catch(error=>console.warn('Service Worker hatası:',error));
+      document.getElementById('reload-btn').addEventListener('click',()=>window.location.reload());
+    }
+  </script>
 </body>
 </html>
