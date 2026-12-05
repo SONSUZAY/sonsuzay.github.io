@@ -2,7 +2,7 @@
   "name": "SONSUZ.AY Portal",
   "short_name": "SONSUZ.AY",
   "start_url": "/index.html",
-  "scope": "/",
+  "scope": "/index.html",
   "display": "standalone",
   "background_color": "#090a0f",
   "theme_color": "#000000",
@@ -18,5 +18,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "id": "/index.html"
 }

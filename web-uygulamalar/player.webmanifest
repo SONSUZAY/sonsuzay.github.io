@@ -1,0 +1,26 @@
+{
+  "id": "/web-uygulamalar/player.html",
+  "name": "SONSUZ.AY Player",
+  "short_name": "Player",
+  "description": "Yerel müzik dosyalarını dinle.",
+  "start_url": "/web-uygulamalar/player.html",
+  "scope": "/web-uygulamalar/player.html",
+  "display": "standalone",
+  "background_color": "#080e20",
+  "theme_color": "#080e20",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "/web-uygulamalar/icons/player-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/web-uygulamalar/icons/player-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

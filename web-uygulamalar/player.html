@@ -3,9 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SONSUZ.AY | Perfect Spacing</title>
-    <link rel="icon" type="image/png" href="../site_simge.png">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
+    <title>SONSUZ.AY | Player</title>
+    <link rel="icon" type="image/png" href="/web-uygulamalar/icons/player-192.png">
+    <link rel="apple-touch-icon" href="/web-uygulamalar/icons/player-192.png">
+    <link rel="manifest" href="/web-uygulamalar/player.webmanifest">
+    <meta name="theme-color" content="#080e20">
+    <meta name="say-app-version" content="1.0.0">
+    <meta name="say-app-worker" content="/web-uygulamalar/sw-player.js">
+    <meta name="say-app-scope" content="/web-uygulamalar/player.html">
+    <script defer src="/web-uygulamalar/pwa-app.js?v=1"></script>
+    <script async src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
     <style>
         :root { --theme-color: #00e5ff; --bg-dark: #121212; }
         * { box-sizing: border-box; transition: all 0.3s ease; -webkit-tap-highlight-color: transparent; }
@@ -328,7 +335,8 @@
                 const item = document.createElement('div');
                 item.className = 'track-item';
                 item.id = 'track-' + index;
-                item.innerHTML = `<div style="margin-right:15px; opacity:0.6;">♪</div><div class="track-name">${file.name}</div>`;
+                const note = document.createElement("div"); note.style.marginRight = "15px"; note.style.opacity = "0.6"; note.textContent = "♪";
+                const trackName = document.createElement("div"); trackName.className = "track-name"; trackName.textContent = file.name; item.append(note, trackName);
                 item.onclick = () => { loadTrack(index); showScreen('player'); };
                 playlistDiv.appendChild(item);
             });
@@ -357,6 +365,7 @@
 
             highlightCurrentTrack();
 
+            if (!window.jsmediatags) { playerArtist.textContent = "Bilinmeyen Sanatçı"; updateThemeColor('#00e5ff'); playAudio(); return; }
             jsmediatags.read(file, {
                 onSuccess: function(tag) {
                     playerTitle.textContent = tag.tags.title || file.name;
