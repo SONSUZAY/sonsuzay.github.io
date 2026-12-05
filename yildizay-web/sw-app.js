@@ -1,8 +1,8 @@
 /* YıldızAY Web — 19. Increase version when app files change. */
 const PREFIX="say-app:yildizay:";
-const CACHE=PREFIX+"19";
+const CACHE=PREFIX+"19-pwa1";
 const START="/yildizay-web/index.html";
-const ASSETS=["/yildizay-web/index.html","/yildizay-web/app.webmanifest","/web-uygulamalar/pwa-app.js?v=1","/web-uygulamalar/icons/yildizay-192.png","/web-uygulamalar/icons/yildizay-512.png","/yildizay-web/","/yildizay-web/style.css?v=19","/yildizay-web/zeka.js?v=19","/yildizay-web/motor.js?v=19"];
+const ASSETS=["/yildizay-web/index.html","/yildizay-web/app.webmanifest","/web-uygulamalar/pwa-app.js?v=1","/web-uygulamalar/icons/yildizay-192.png","/web-uygulamalar/icons/yildizay-512.png","/yildizay-web/","/yildizay-web/style.css?v=19","/yildizay-web/zeka.js?v=19","/yildizay-web/motor.js?v=19-pwa1"];
 const abs=p=>new URL(p,self.location.origin).href;
 const allowed=new Set(ASSETS.map(abs));
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(p=>new Request(abs(p),{cache:"reload"})))).then(()=>self.skipWaiting())));
