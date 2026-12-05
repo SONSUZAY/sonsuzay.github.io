@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sonsuzay-v4.1';
+const CACHE_NAME = 'sonsuzay-v5-cosmic';
 const urlsToCache = [
   './',
   './index.html',
@@ -29,7 +29,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
+          if (cacheName.startsWith('sonsuzay-') && cacheName !== CACHE_NAME) {
             console.log('Eski önbellek temizleniyor:', cacheName);
             return caches.delete(cacheName);
           }
@@ -37,14 +37,15 @@ self.addEventListener('activate', (event) => {
       );
     })
   );
-  self.clients.claim();
+  event.waitUntil(self.clients.claim());
 });
 
 // İstekleri karşıla (Önce önbellek, yoksa ağ)
 self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((response) => {
-      return response || fetch(event.request);
-    })
-  );
+  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
+  if (event.request.mode === 'navigate') {
+    event.respondWith(fetch(event.request).catch(() => caches.match(event.request).then(response => response || Response.error())));
+    return;
+  }
+  event.respondWith(caches.match(event.request).then(response => response || fetch(event.request)));
 });
