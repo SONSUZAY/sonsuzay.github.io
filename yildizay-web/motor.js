@@ -19,7 +19,7 @@
     if(!speech||typeof SpeechSynthesisUtterance!=="function")return;
     const u=new SpeechSynthesisUtterance(String(text).replace(/\*\*/g,""));
     u.lang="tr-TR";u.pitch=pitch;u.rate=rate;
-    speech.cancel();speech.speak(u);
+    try{speech.cancel();speech.speak(u);}catch{}
   }
   function message(text,bot=true,link=null,voice=true){
     const div=document.createElement("div");div.className="message "+(bot?"bot-msg":"user-msg");
@@ -99,7 +99,17 @@
   if(Recognition){try{recognition=new Recognition();recognition.lang="tr-TR";recognition.onresult=e=>{input.value=e.results[0][0].transcript;submit();};recognition.onend=()=>mic.classList.remove("listening");recognition.onerror=()=>mic.classList.remove("listening");mic.addEventListener("click",()=>{if(busy)return;try{recognition.start();mic.classList.add("listening");}catch{}});}catch{recognition=null;}}
   if(!recognition){mic.disabled=true;mic.title="Bu tarayıcı ses tanımayı desteklemiyor.";}
   send.addEventListener("click",submit);input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)submit();});
-  if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("../sw.js").catch(()=>{});
+  if("serviceWorker" in navigator&&location.protocol==="https:"){
+    let hadController=Boolean(navigator.serviceWorker.controller),notified=false;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(hadController&&!notified){
+        notified=true;
+        message("Yeni bir sürüm hazır. Sohbetini bitirdikten sonra sayfayı yenileyebilirsin.",true,null,false);
+      }
+      hadController=true;
+    });
+    navigator.serviceWorker.register("../sw.js").catch(()=>{});
+  }
   const updateHeight=()=>document.documentElement.style.setProperty("--app-height",window.innerHeight+"px");
   window.addEventListener("resize",updateHeight);updateHeight();
 })();
