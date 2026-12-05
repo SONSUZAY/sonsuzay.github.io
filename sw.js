@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sonsuzay-v5.2-web-apps';
+const CACHE_NAME = 'sonsuzay-v5.3-four-tools';
 const urlsToCache = [
   './',
   './index.html',
@@ -12,6 +12,10 @@ const urlsToCache = [
   './web-uygulamalar/icons/player-192.png',
   './web-uygulamalar/icons/clock-192.png',
   './web-uygulamalar/icons/yildizay-192.png',
+  './web-uygulamalar/icons/calculator-192.png',
+  './web-uygulamalar/icons/notes-192.png',
+  './web-uygulamalar/icons/colors-192.png',
+  './web-uygulamalar/icons/device-192.png',
   './oyunlar-web/index.html'
 ];
 
