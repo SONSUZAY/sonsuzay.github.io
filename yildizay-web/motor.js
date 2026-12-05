@@ -7,12 +7,12 @@
   const set=(k,v)=>{try{localStorage.setItem(k,v);}catch{}};
   const remove=k=>{try{localStorage.removeItem(k);}catch{}};
   let profile={};
-  try{profile=JSON.parse(get("yildizay-v19-profile")||"{}")||{};}catch{}
+  try{profile=JSON.parse(get("yildizay-v20-preview-profile")||"{}")||{};}catch{}
   if(typeof profile!=="object"||Array.isArray(profile))profile={};
-  if(!profile.name)profile.name=get("yildizay-user")||"";
+  // Preview profile is isolated from production data.
   const engine=createYildizEngine(profile);
   const lexical=createLexicalLayer();
-  let pitch=Number(get("yildizay-pitch")||1.2), rate=Number(get("yildizay-rate")||1.2), battery=null, busy=false;
+  let pitch=Number(get("yildizay-v20-preview-pitch")||1.2), rate=Number(get("yildizay-v20-preview-rate")||1.2), battery=null, busy=false;
   pitch=Number.isFinite(pitch)?Math.max(.5,Math.min(2,pitch)):1.2;
   rate=Number.isFinite(rate)?Math.max(.5,Math.min(2,rate)):1.2;
   const speech=window.speechSynthesis;
@@ -41,8 +41,8 @@
     chat.scrollTop=chat.scrollHeight;if(bot&&voice)speak(text);
   }
   function store(reset){
-    if(reset){remove("yildizay-v19-profile");remove("yildizay-user");remove("yildizay-son-mesaj");}
-    else set("yildizay-v19-profile",JSON.stringify(engine.profile()));
+    if(reset){remove("yildizay-v20-preview-profile");}
+    else set("yildizay-v20-preview-profile",JSON.stringify(engine.profile()));
   }
   async function json(url){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
@@ -123,8 +123,8 @@
   if(navigator.getBattery)navigator.getBattery().then(b=>{const update=()=>{battery=Math.round(b.level*100);};update();b.addEventListener("levelchange",update);}).catch(()=>{});
   const pitchEl=$("pitch-range"),rateEl=$("rate-range");
   pitchEl.value=pitch;rateEl.value=rate;$("p-val").textContent=pitch;$("r-val").textContent=rate;
-  pitchEl.addEventListener("input",()=>{pitch=Number(pitchEl.value);$("p-val").textContent=pitch;set("yildizay-pitch",pitch);});
-  rateEl.addEventListener("input",()=>{rate=Number(rateEl.value);$("r-val").textContent=rate;set("yildizay-rate",rate);});
+  pitchEl.addEventListener("input",()=>{pitch=Number(pitchEl.value);$("p-val").textContent=pitch;set("yildizay-v20-preview-pitch",pitch);});
+  rateEl.addEventListener("input",()=>{rate=Number(rateEl.value);$("r-val").textContent=rate;set("yildizay-v20-preview-rate",rate);});
   $("settings-btn").addEventListener("click",()=>{const p=$("settings-panel");p.style.display=p.style.display==="block"?"none":"block";});
   overlay.addEventListener("click",()=>{overlay.style.display="none";message(engine.state.name?"Tekrar hoş geldin, "+engine.state.name+"! Bugün ne yapıyoruz?":"Merhaba! Ben YıldızAY V20 ön izleme. Sohbet edebilir, hesaplayabilir ve araştırabilirim.");},{once:true});
   let recognition=null;
@@ -132,17 +132,7 @@
   if(Recognition){try{recognition=new Recognition();recognition.lang="tr-TR";recognition.onresult=e=>{input.value=e.results[0][0].transcript;submit();};recognition.onend=()=>mic.classList.remove("listening");recognition.onerror=()=>mic.classList.remove("listening");mic.addEventListener("click",()=>{if(busy)return;try{recognition.start();mic.classList.add("listening");}catch{}});}catch{recognition=null;}}
   if(!recognition){mic.disabled=true;mic.title="Bu tarayıcı ses tanımayı desteklemiyor.";}
   send.addEventListener("click",submit);input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)submit();});
-  if(false&&"serviceWorker" in navigator&&location.protocol==="https:"){
-    let hadController=Boolean(navigator.serviceWorker.controller),notified=false;
-    navigator.serviceWorker.addEventListener("controllerchange",()=>{
-      if(hadController&&!notified){
-        notified=true;
-        message("Yeni bir sürüm hazır. Sohbetini bitirdikten sonra sayfayı yenileyebilirsin.",true,null,false);
-      }
-      hadController=true;
-    });
-    navigator.serviceWorker.register("../sw.js").catch(()=>{});
-  }
+  // Preview does not register or replace the production service worker.
   const updateHeight=()=>document.documentElement.style.setProperty("--app-height",window.innerHeight+"px");
   window.addEventListener("resize",updateHeight);updateHeight();
 })();
