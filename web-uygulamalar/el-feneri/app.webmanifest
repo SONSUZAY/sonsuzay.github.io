@@ -1,0 +1,26 @@
+{
+  "id": "/web-uygulamalar/el-feneri/index.html",
+  "name": "El Feneri",
+  "short_name": "Fener",
+  "description": "LED flaş, ekran ışığı ve zamanlayıcı.",
+  "start_url": "/web-uygulamalar/el-feneri/index.html",
+  "scope": "/web-uygulamalar/el-feneri/",
+  "display": "standalone",
+  "background_color": "#080e20",
+  "theme_color": "#080e20",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "/web-uygulamalar/icons/torch-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/web-uygulamalar/icons/torch-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
