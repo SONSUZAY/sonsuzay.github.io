@@ -177,7 +177,7 @@
         #rememberRow { display:block; font-size:.83rem; margin:9px 0; color:#ddd; }
         #chooseFolder:disabled,.folder-actions button:disabled { opacity:.5; cursor:default; }
         #folderOptions[hidden],#changeFolder[hidden] { display:none !important; }
-        #changeFolder { padding:9px 18px; border:1px solid var(--theme-color); border-radius:18px; background:rgba(255,255,255,.05); color:var(--theme-color); font:600 .85rem inherit; font-family:inherit; font-size:.85rem; font-weight:600; cursor:pointer; min-height:40px; }
+        #changeFolder { padding:9px 18px; border:1px solid var(--theme-color); border-radius:18px; background:rgba(255,255,255,.05); color:var(--theme-color); font-family:inherit; font-size:.85rem; font-weight:600; cursor:pointer; min-height:40px; }
         .playlist-container { min-height:0; }
         #folderOptions { max-height:35vh; overflow-y:auto; padding:4px 2px; }
         #folderOptions .btn-upload { max-width:100%; font:inherit; font-weight:bold; border:0; }
@@ -304,6 +304,7 @@
             listScreen.classList.toggle("active-screen",isList);listScreen.classList.toggle("hidden",!isList);
             playerScreen.inert=isList;listScreen.inert=!isList;
             playerScreen.setAttribute("aria-hidden",String(isList));listScreen.setAttribute("aria-hidden",String(!isList));
+            if(!isList&&tracks.length){folderExpanded=false;updateFolderPanel();}
         }
         function showScreen(screenName) {
             if(returning||screenName===activeScreen)return;
