@@ -410,6 +410,7 @@
         };
         legacyFolder.onclick=()=>{if(!folderBusy)legacyPick();};
         fileInput.addEventListener("change",e=>{
+            if(folderBusy)return;
             const filter=folders?.isAudio|| (f=>/^audio\//i.test(f.type||"")||/\.(mp3|m4a|aac|flac|ogg|opus|wav)$/i.test(f.name||""));
             const files=Array.from(e.target.files||[]).filter(filter);
             if(files.length>10000){folderStatus.textContent="10.000 müzik sınırı aşıldı.";return;}
@@ -494,7 +495,7 @@
             playerArt.style.display = 'none';
             playerPlaceholder.style.display = 'flex';
 
-            progressBar.value = 0;
+            progressBar.max = 0;progressBar.value = 0;progressBar.disabled=true;
             currentTimeEl.textContent = "00:00";
             totalDurationEl.textContent = "00:00";
 
@@ -502,7 +503,7 @@
 
             loadingTrack=false;saveSession(true);
             if (!window.jsmediatags) { playerArtist.textContent = "Bilinmeyen Sanatçı"; updateThemeColor('#00e5ff'); if(autoplay)playAudio(); return; }
-            jsmediatags.read(file, {
+            try{jsmediatags.read(file, {
                 onSuccess: function(tag) {
                     if(generation!==trackGeneration)return;
                     playerTitle.textContent = tag.tags.title || file.name;
@@ -517,36 +518,41 @@
                     } else { updateThemeColor('#00e5ff'); }
                 },
                 onError: () => { if(generation!==trackGeneration)return; playerArtist.textContent = "Bilinmeyen Sanatçı"; updateThemeColor('#00e5ff'); }
-            });
+            });}catch{playerArtist.textContent="Bilinmeyen Sanatçı";updateThemeColor("#00e5ff");}
             if(autoplay)playAudio();
         }
 
-        audio.addEventListener('loadedmetadata', () => {
-            if(!activeFile||audio.readyState<1||!Number.isFinite(audio.duration))return;
-            progressBar.max = Math.floor(audio.duration);
+        function restorePosition(){
+            if(!activeFile||audio.readyState<1||!Number.isFinite(audio.duration)||audio.duration<=0)return;
+            progressBar.max = Math.ceil(audio.duration);
             totalDurationEl.textContent = formatTime(audio.duration);
             if(pendingSeek!==null){
                 const pos=pendingSeek<audio.duration?pendingSeek:0;
-                try{audio.currentTime=pos;}catch{}
+                try{audio.currentTime=pos;}catch{return;}
                 pendingSeek=null;
                 progressBar.value=Math.floor(audio.currentTime);currentTimeEl.textContent=formatTime(audio.currentTime);
                 updateProgressBackground();saveSession(true);
             }
-        });
+            progressBar.disabled=false;
+        }
+        audio.addEventListener('loadedmetadata',restorePosition);
+        audio.addEventListener('canplay',restorePosition);
         audio.addEventListener('timeupdate', () => {
             progressBar.value = Math.floor(audio.currentTime);
             currentTimeEl.textContent = formatTime(audio.currentTime);
             updateProgressBackground();saveSession();
         });
         progressBar.addEventListener('input', () => {
-            pendingSeek=null;audio.currentTime = Number(progressBar.value);
+            if(audio.readyState<1||!Number.isFinite(audio.duration)||audio.duration<=0)return;
+            const pos=Math.max(0,Math.min(audio.duration,Number(progressBar.value)));
+            if(!Number.isFinite(pos))return;
+            try{audio.currentTime=pos;pendingSeek=null;}catch{return;}
             updateProgressBackground();saveSession(true);
         });
 
         function updateProgressBackground() {
-            const min = progressBar.min || 0;
-            const max = progressBar.max || 100;
-            const percentage = ((progressBar.value - min) / (max - min)) * 100;
+            const min=Number(progressBar.min)||0,max=Number(progressBar.max)||0,value=Number(progressBar.value)||0;
+            const percentage=max>min?Math.max(0,Math.min(100,(value-min)/(max-min)*100)):0;
             progressBar.style.backgroundSize = percentage + '% 100%';
         }
 
@@ -585,7 +591,7 @@
         function updateThemeColor(c) { currentThemeColor = c; root.style.setProperty('--theme-color', c); updateProgressBackground(); }
         function togglePlay() { if(!audio.src) return; if(audio.paused) playAudio(); else { audio.pause(); playBtn.textContent = "▶"; } }
         function playAudio() { const generation=trackGeneration;try{if(!isContextSetup) setupVisualizer(); if(audioContext?.state==="suspended")audioContext.resume().catch(()=>{});}catch{} const result=audio.play(); if(result?.catch)result.catch(()=>{if(generation!==trackGeneration||!audio.paused)return;playBtn.textContent="▶";playerArtist.textContent="Oynatmak için ▶ düğmesine dokun.";}); }
-        audio.addEventListener("playing",()=>{playBtn.textContent="⏸";});
+        audio.addEventListener("playing",()=>{playBtn.textContent="⏸";startupMessage("");});
         audio.addEventListener("pause",()=>{playBtn.textContent="▶";saveSession(true);});
         audio.addEventListener("seeked",()=>saveSession(true));
         window.addEventListener("pagehide",()=>saveSession(true));
