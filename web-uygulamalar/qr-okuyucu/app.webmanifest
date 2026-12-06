@@ -1,0 +1,26 @@
+{
+  "id": "/web-uygulamalar/qr-okuyucu/index.html",
+  "name": "QR Kod Okuyucu",
+  "short_name": "QR Okuyucu",
+  "description": "Kameradan veya fotoğraftan QR kod çöz.",
+  "start_url": "/web-uygulamalar/qr-okuyucu/index.html",
+  "scope": "/web-uygulamalar/qr-okuyucu/",
+  "display": "standalone",
+  "background_color": "#080e20",
+  "theme_color": "#080e20",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "/web-uygulamalar/icons/qr-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/web-uygulamalar/icons/qr-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
