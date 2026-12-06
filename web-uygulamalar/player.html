@@ -317,7 +317,7 @@
         chooseFolder.onclick=async()=>{
             if(folderBusy)return;
             if(!nativePicker){legacyPick();return;}
-            const remember=rememberFolder.checked;setBusy(true);folderStatus.textContent="Klasör seçimini bekliyor…";
+            const remember=rememberFolder.checked&&!!window.indexedDB;setBusy(true);folderStatus.textContent="Klasör seçimini bekliyor…";
             try{
                 const dir=await folders.pick();
                 folderStatus.textContent="Müzikler taranıyor…";
@@ -331,7 +331,7 @@
         };
         legacyFolder.onclick=()=>{if(!folderBusy)legacyPick();};
         fileInput.addEventListener("change",e=>{
-            const filter=folders?.isAudio|| (f=>f.type.startsWith("audio/"));
+            const filter=folders?.isAudio|| (f=>/^audio\//i.test(f.type||"")||/\.(mp3|m4a|aac|flac|ogg|opus|wav)$/i.test(f.name||""));
             const files=Array.from(e.target.files||[]).filter(filter);
             if(files.length>10000){folderStatus.textContent="10.000 müzik sınırı aşıldı.";return;}
             acceptFiles(files);
@@ -496,7 +496,10 @@
         }
         function updateThemeColor(c) { currentThemeColor = c; root.style.setProperty('--theme-color', c); updateProgressBackground(); }
         function togglePlay() { if(!audio.src) return; if(audio.paused) playAudio(); else { audio.pause(); playBtn.textContent = "▶"; } }
-        function playAudio() { try{if(!isContextSetup) setupVisualizer(); if(audioContext?.state==="suspended")audioContext.resume().catch(()=>{});}catch{} const result=audio.play(); if(result?.catch)result.catch(()=>{playBtn.textContent="▶";playerArtist.textContent="Oynatmak için ▶ düğmesine dokun.";}); playBtn.textContent="⏸"; }
+        function playAudio() { const generation=trackGeneration;try{if(!isContextSetup) setupVisualizer(); if(audioContext?.state==="suspended")audioContext.resume().catch(()=>{});}catch{} const result=audio.play(); if(result?.catch)result.catch(()=>{if(generation!==trackGeneration||!audio.paused)return;playBtn.textContent="▶";playerArtist.textContent="Oynatmak için ▶ düğmesine dokun.";}); }
+        audio.addEventListener("playing",()=>{playBtn.textContent="⏸";});
+        audio.addEventListener("pause",()=>{playBtn.textContent="▶";});
+        audio.addEventListener("error",()=>{if(audio.error){playBtn.textContent="▶";playerArtist.textContent="Bu dosya okunamadı veya ses biçimi desteklenmiyor.";}});
         audio.addEventListener('ended', nextSong);
 
         canvas.width = window.innerWidth; canvas.height = window.innerHeight;
