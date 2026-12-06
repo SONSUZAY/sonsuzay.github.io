@@ -2,7 +2,7 @@
 (function(root){
 "use strict";
 const audioExt=/\.(mp3|m4a|aac|flac|ogg|oga|opus|wav|wave|webm|aif|aiff|wma|amr|mp4|mka)$/i;
-function isAudio(file){return /^audio\//i.test(file.type||"")||audioExt.test(file.name||"");}
+function isAudio(file){const type=file.type||"";return /^audio\//i.test(type)||(!/^video\//i.test(type)&&audioExt.test(file.name||""));}
 async function collect(handle){
  const files=[],stack=[{dir:handle,depth:0}];let entries=0,skipped=0;
  while(stack.length){const {dir,depth}=stack.pop();for await(const item of dir.values()){
@@ -14,10 +14,10 @@ async function collect(handle){
 }
 function stored(action,handle){return new Promise((resolve,reject)=>{
  if(!root.indexedDB){reject(Error("Yerel depolama desteklenmiyor."));return;}
- const req=root.indexedDB.open("sonsuzay-player-folders",1);
+ let blocked=false;const req=root.indexedDB.open("sonsuzay-player-folders",1);
  req.onupgradeneeded=()=>req.result.createObjectStore("folders");
- req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error("Depolama başka bir pencerede açık."));
- req.onsuccess=()=>{const db=req.result;let tx;try{tx=db.transaction("folders",action==="get"?"readonly":"readwrite");const store=tx.objectStore("folders");const r=action==="get"?store.get("music"):action==="put"?store.put(handle,"music"):store.delete("music");tx.oncomplete=()=>{db.close();resolve(r.result);};tx.onabort=tx.onerror=()=>{db.close();reject(tx.error||Error("Depolama işlemi başarısız."));};}catch(e){db.close();reject(e);}};
+ req.onerror=()=>reject(req.error);req.onblocked=()=>{blocked=true;reject(Error("Depolama başka bir pencerede açık."));};
+ req.onsuccess=()=>{const db=req.result;if(blocked){db.close();return;}let tx;try{tx=db.transaction("folders",action==="get"?"readonly":"readwrite");const store=tx.objectStore("folders");const r=action==="get"?store.get("music"):action==="put"?store.put(handle,"music"):store.delete("music");tx.oncomplete=()=>{db.close();resolve(r.result);};tx.onabort=tx.onerror=()=>{db.close();reject(tx.error||Error("Depolama işlemi başarısız."));};}catch(e){db.close();reject(e);}};
  });}
 function pick(){return root.showDirectoryPicker({startIn:"music",mode:"read"});}
 root.SayPlayerFolders={isAudio,collect,stored,pick};
