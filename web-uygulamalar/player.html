@@ -8,7 +8,7 @@
     <link rel="apple-touch-icon" href="/web-uygulamalar/icons/player-192.png">
     <link rel="manifest" href="/web-uygulamalar/player.webmanifest">
     <meta name="theme-color" content="#080e20">
-    <meta name="say-app-version" content="1.1.1">
+    <meta name="say-app-version" content="1.1.2">
     <meta name="say-app-worker" content="/web-uygulamalar/sw-player.js">
     <meta name="say-app-scope" content="/web-uygulamalar/player.html">
     <script defer src="/web-uygulamalar/pwa-app.js?v=1"></script>
@@ -223,6 +223,7 @@
         </div>
 
         <button class="nav-btn" onclick="showScreen('list')">📂 Müzik Listesi</button>
+        <p id="startupStatus" role="status" style="font-size:.8rem;color:#aaa;margin:8px 0 0;max-width:90%;overflow-wrap:anywhere" hidden></p>
     </div>
 
     <div id="list-screen" class="screen hidden">
@@ -258,10 +259,10 @@
         </div>
     </div>
 
-    <audio id="audio" crossorigin="anonymous"></audio>
+    <audio id="audio" crossorigin="anonymous" preload="metadata"></audio>
     <canvas id="colorCanvas" width="50" height="50" style="display:none;"></canvas>
 
-    <script src="/web-uygulamalar/player-folders.js?v=1.1.0"></script>
+    <script src="/web-uygulamalar/player-folders.js?v=1.1.2"></script>
     <script>
         const fileInput = document.getElementById('fileInput');
         const playlistDiv = document.getElementById('playlist');
@@ -283,11 +284,26 @@
         const colorCtx = colorCanvas.getContext('2d');
         const root = document.documentElement;
 
+        const PREF_KEY="sonsuzay-player-prefs-v1",SESSION_KEY="sonsuzay-player-session-v1";
+        function readLocal(key){try{return JSON.parse(window.localStorage.getItem(key)||"null");}catch{return null;}}
+        function writeLocal(key,value){try{window.localStorage.setItem(key,JSON.stringify(value));}catch{}}
+        function clearLocal(key){try{window.localStorage.removeItem(key);}catch{}}
+        const prefs=readLocal(PREF_KEY);
+        let activeFolderToken=null,activeFile=null,pendingSeek=null,loadingTrack=false,lastSave=0;
+        function savePrefs(){writeLocal(PREF_KEY,{sort:isSortedAZ,shuffle:isShuffle});}
+        function saveSession(force=false){
+            if(!activeFolderToken||!activeFile||loadingTrack||!folders?.identity)return;
+            const now=Date.now();if(!force&&now-lastSave<3000)return;
+            const position=pendingSeek!==null?pendingSeek:Number(audio.currentTime);
+            if(!Number.isFinite(position)||position<0)return;
+            lastSave=now;writeLocal(SESSION_KEY,{token:activeFolderToken,track:folders.identity(activeFile),position});
+        }
+        function restoreInfo(token){const s=readLocal(SESSION_KEY);return token&&s?.token===token&&s.track&&Number.isFinite(s.position)&&s.position>=0?s:null;}
         let rawTracks = [];
         let tracks = [];
         let currentIndex = 0;
-        let isShuffle = false;
-        let isSortedAZ = false;
+        let isShuffle = prefs?.shuffle===true;
+        let isSortedAZ = prefs?.sort===true;
         let visualMode = 0;
         let isContextSetup = false;
         let audioContext, analyser, source;
@@ -334,7 +350,11 @@
         const folderStatus=document.getElementById("folderStatus");
         const chooseFolder=document.getElementById("chooseFolder"),legacyFolder=document.getElementById("legacyFolder"),reopenFolder=document.getElementById("reopenFolder"),forgetFolder=document.getElementById("forgetFolder"),rememberFolder=document.getElementById("rememberFolder");
         const nativePicker=typeof window.showDirectoryPicker==="function"&&!!folders;
-        let savedFolder=null,folderBusy=false,folderRevision=0,folderExpanded=true;
+        let savedFolder=null,savedToken=null,folderBusy=false,folderRevision=0,folderExpanded=true;
+        const startupStatus=document.getElementById("startupStatus");
+        function startupMessage(msg){startupStatus.textContent=msg;startupStatus.hidden=!msg;}
+        function folderToken(){return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);}
+        function deadline(p,ms){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("İşlem zaman aşımına uğradı.")),ms);})]).finally(()=>clearTimeout(timer));}
         const changeFolder=document.getElementById("changeFolder"),folderOptions=document.getElementById("folderOptions");
         function updateFolderPanel(){
             const hasTracks=tracks.length>0;
@@ -349,12 +369,20 @@
             legacyFolder.hidden=!nativePicker;reopenFolder.hidden=forgetFolder.hidden=!savedFolder;
             reopenFolder.textContent=savedFolder?"Hatırlanan: "+savedFolder.name:"Hatırlanan klasörü aç";
         }
-        function acceptFiles(files,skipped=0){
+        function acceptFiles(files,skipped=0,{token=null,restore=false,initial=false}={}){
             if(!files.length){folderStatus.textContent="Müzik bulunamadı. Önceki liste korundu.";return false;}
-            rawTracks=[...files];tracks=[...files];currentIndex=0;isSortedAZ=false;updateSortBtn();renderPlaylistFast();
+            saveSession(true);
+            const state=restore?restoreInfo(token):null;
+            rawTracks=[...files];tracks=[...files];
+            if(isSortedAZ)tracks.sort((a,b)=>a.name.localeCompare(b.name,"tr",{sensitivity:"base"}));
+            const found=state&&folders?.sameTrack?tracks.findIndex(f=>folders.sameTrack(f,state.track)):-1;
+            currentIndex=found>=0?found:0;activeFolderToken=token;
+            updateSortBtn();renderPlaylistFast();
             folderStatus.textContent=files.length+" müzik bulundu."+(skipped?" "+skipped+" öğe okunamadı veya atlandı.":"");
-            folderExpanded=false;updateFolderPanel();
-            showScreen("player");loadTrack(0);return true;
+            folderExpanded=false;updateFolderPanel();startupMessage(initial?files.length+" müzik hazır. Oynatmak için ▶ düğmesine dokun.":"");
+            if(!initial)showScreen("player");
+            loadTrack(currentIndex,{autoplay:false,position:found>=0?state.position:0});
+            return true;
         }
         function legacyPick(){fileInput.value="";fileInput.click();}
         function setBusy(v){folderBusy=v;updateFolderButtons();}
@@ -366,15 +394,23 @@
                 const dir=await folders.pick();
                 folderStatus.textContent="Müzikler taranıyor…";
                 const {files,skipped}=await folders.collect(dir);
-                if(acceptFiles(files,skipped)&&remember){
-                    try{await folders.stored("put",dir);savedFolder=dir;folderRevision++;folderStatus.textContent+=" Klasör hatırlandı.";}
-                    catch{folderStatus.textContent+=" Klasör hatırlanamadı.";}
+                if(!files.length){acceptFiles(files,skipped);return;}
+                let token=null;
+                if(remember){
+                    try{
+                        const same=savedFolder&&savedToken&&typeof dir.isSameEntry==="function"&&await dir.isSameEntry(savedFolder);
+                        token=same?savedToken:folderToken();
+                        await folders.stored("put",dir,token);savedFolder=dir;savedToken=token;folderRevision++;
+                    }catch{token=null;folderStatus.textContent="Klasör hatırlanamadı.";}
                 }
+                acceptFiles(files,skipped,{token,restore:!!token});
+                if(remember)folderStatus.textContent+=token?" Klasör hatırlandı.":" Klasör hatırlanamadı.";
             }catch(e){folderStatus.textContent=e.name==="AbortError"?"Klasör seçimi iptal edildi. Önceki liste korundu.":(e.message||"Klasör açılamadı.")+" Diğer klasör seçiciyi deneyebilirsin.";}
             finally{setBusy(false);}
         };
         legacyFolder.onclick=()=>{if(!folderBusy)legacyPick();};
         fileInput.addEventListener("change",e=>{
+            if(folderBusy)return;
             const filter=folders?.isAudio|| (f=>/^audio\//i.test(f.type||"")||/\.(mp3|m4a|aac|flac|ogg|opus|wav)$/i.test(f.name||""));
             const files=Array.from(e.target.files||[]).filter(filter);
             if(files.length>10000){folderStatus.textContent="10.000 müzik sınırı aşıldı.";return;}
@@ -382,18 +418,18 @@
         });
         reopenFolder.onclick=async()=>{
             if(folderBusy||!savedFolder)return;
-            const dir=savedFolder;setBusy(true);
+            const dir=savedFolder,token=savedToken;setBusy(true);
             try{
                 let permission=typeof dir.requestPermission==="function"?await dir.requestPermission({mode:"read"}):"granted";
                 if(permission!=="granted"){folderStatus.textContent="Klasör izni verilmedi. Yeniden klasör seçebilirsin.";return;}
-                folderStatus.textContent="Müzikler taranıyor…";const {files,skipped}=await folders.collect(dir);acceptFiles(files,skipped);
+                folderStatus.textContent="Müzikler taranıyor…";const {files,skipped}=await folders.collect(dir);acceptFiles(files,skipped,{token,restore:true});
             }catch{folderStatus.textContent="Hatırlanan klasör açılamadı. Yeniden klasör seç.";}
             finally{setBusy(false);}
         };
-        forgetFolder.onclick=async()=>{if(folderBusy)return;setBusy(true);try{await folders.stored("delete");savedFolder=null;folderRevision++;rememberFolder.checked=false;folderStatus.textContent="Hatırlanan klasör kaldırıldı. Tarayıcı izinlerini ayrıca site ayarlarından kaldırabilirsin.";}catch{folderStatus.textContent="Klasör kaydı kaldırılamadı.";}finally{setBusy(false);}};
+        forgetFolder.onclick=async()=>{if(folderBusy)return;setBusy(true);try{await folders.stored("delete");savedFolder=null;savedToken=null;activeFolderToken=null;clearLocal(SESSION_KEY);folderRevision++;rememberFolder.checked=false;startupMessage("");folderStatus.textContent="Hatırlanan klasör kaldırıldı. Tarayıcı izinlerini ayrıca site ayarlarından kaldırabilirsin.";}catch{folderStatus.textContent="Klasör kaydı kaldırılamadı.";}finally{setBusy(false);}};
         document.getElementById("rememberRow").hidden=!(nativePicker&&window.indexedDB);
         updateFolderButtons();updateFolderPanel();
-        if(nativePicker&&window.indexedDB){const revision=folderRevision;folders.stored("get").then(dir=>{if(revision===folderRevision&&dir?.kind==="directory"){savedFolder=dir;updateFolderButtons();}}).catch(()=>{});}
+        // Startup is invoked after playback handlers and state are initialized.
 
         function toggleSort() {
             if(rawTracks.length === 0) return;
@@ -411,7 +447,7 @@
 
             const newIndex = tracks.indexOf(currentFile);
             if(newIndex !== -1) currentIndex = newIndex;
-            highlightCurrentTrack();
+            highlightCurrentTrack();savePrefs();saveSession(true);
         }
 
         function updateSortBtn() {
@@ -446,27 +482,28 @@
         }
 
         let trackUrl=null,trackGeneration=0;
-        function loadTrack(index) {
-            currentIndex = index;
-            const file = tracks[index];
-            if(!file)return;
+        function loadTrack(index,{autoplay=true,position=0}={}) {
+            const file=tracks[index];if(!file)return;
+            loadingTrack=true;audio.pause();
+            currentIndex=index;activeFile=file;pendingSeek=Number.isFinite(position)&&position>=0?position:0;
             const generation=++trackGeneration;
-            if(trackUrl)URL.revokeObjectURL(trackUrl);
-            trackUrl=URL.createObjectURL(file);audio.src=trackUrl;
+            const oldUrl=trackUrl;trackUrl=URL.createObjectURL(file);audio.src=trackUrl;if(oldUrl)URL.revokeObjectURL(oldUrl);
+            playBtn.textContent="▶";
 
             playerTitle.textContent = file.name;
             playerArtist.textContent = "Yükleniyor...";
             playerArt.style.display = 'none';
             playerPlaceholder.style.display = 'flex';
 
-            progressBar.value = 0;
+            progressBar.max = 0;progressBar.value = 0;progressBar.disabled=true;
             currentTimeEl.textContent = "00:00";
             totalDurationEl.textContent = "00:00";
 
             highlightCurrentTrack();
 
-            if (!window.jsmediatags) { playerArtist.textContent = "Bilinmeyen Sanatçı"; updateThemeColor('#00e5ff'); playAudio(); return; }
-            jsmediatags.read(file, {
+            loadingTrack=false;saveSession(true);
+            if (!window.jsmediatags) { playerArtist.textContent = "Bilinmeyen Sanatçı"; updateThemeColor('#00e5ff'); if(autoplay)playAudio(); return; }
+            try{jsmediatags.read(file, {
                 onSuccess: function(tag) {
                     if(generation!==trackGeneration)return;
                     playerTitle.textContent = tag.tags.title || file.name;
@@ -481,33 +518,46 @@
                     } else { updateThemeColor('#00e5ff'); }
                 },
                 onError: () => { if(generation!==trackGeneration)return; playerArtist.textContent = "Bilinmeyen Sanatçı"; updateThemeColor('#00e5ff'); }
-            });
-            playAudio();
+            });}catch{playerArtist.textContent="Bilinmeyen Sanatçı";updateThemeColor("#00e5ff");}
+            if(autoplay)playAudio();
         }
 
-        audio.addEventListener('loadedmetadata', () => {
-            progressBar.max = Math.floor(audio.duration);
+        function restorePosition(){
+            if(!activeFile||audio.readyState<1||!Number.isFinite(audio.duration)||audio.duration<=0)return;
+            progressBar.max = Math.ceil(audio.duration);
             totalDurationEl.textContent = formatTime(audio.duration);
-        });
+            if(pendingSeek!==null){
+                const pos=pendingSeek<audio.duration?pendingSeek:0;
+                try{audio.currentTime=pos;}catch{return;}
+                pendingSeek=null;
+                progressBar.value=Math.floor(audio.currentTime);currentTimeEl.textContent=formatTime(audio.currentTime);
+                updateProgressBackground();saveSession(true);
+            }
+            progressBar.disabled=false;
+        }
+        audio.addEventListener('loadedmetadata',restorePosition);
+        audio.addEventListener('canplay',restorePosition);
         audio.addEventListener('timeupdate', () => {
             progressBar.value = Math.floor(audio.currentTime);
             currentTimeEl.textContent = formatTime(audio.currentTime);
-            updateProgressBackground();
+            updateProgressBackground();saveSession();
         });
         progressBar.addEventListener('input', () => {
-            audio.currentTime = progressBar.value;
-            updateProgressBackground();
+            if(audio.readyState<1||!Number.isFinite(audio.duration)||audio.duration<=0)return;
+            const pos=Math.max(0,Math.min(audio.duration,Number(progressBar.value)));
+            if(!Number.isFinite(pos))return;
+            try{audio.currentTime=pos;pendingSeek=null;}catch{return;}
+            updateProgressBackground();saveSession(true);
         });
 
         function updateProgressBackground() {
-            const min = progressBar.min || 0;
-            const max = progressBar.max || 100;
-            const percentage = ((progressBar.value - min) / (max - min)) * 100;
+            const min=Number(progressBar.min)||0,max=Number(progressBar.max)||0,value=Number(progressBar.value)||0;
+            const percentage=max>min?Math.max(0,Math.min(100,(value-min)/(max-min)*100)):0;
             progressBar.style.backgroundSize = percentage + '% 100%';
         }
 
         function formatTime(seconds) {
-            if(isNaN(seconds)) return "00:00";
+            if(!Number.isFinite(seconds)) return "00:00";
             const min = Math.floor(seconds / 60);
             const sec = Math.floor(seconds % 60);
             return (min < 10 ? "0" + min : min) + ":" + (sec < 10 ? "0" + sec : sec);
@@ -515,7 +565,7 @@
 
         function toggleShuffle() {
             isShuffle = !isShuffle;
-            shuffleBtn.classList.toggle('active', isShuffle);
+            shuffleBtn.classList.toggle('active', isShuffle);savePrefs();
         }
 
         function nextSong() {
@@ -541,8 +591,11 @@
         function updateThemeColor(c) { currentThemeColor = c; root.style.setProperty('--theme-color', c); updateProgressBackground(); }
         function togglePlay() { if(!audio.src) return; if(audio.paused) playAudio(); else { audio.pause(); playBtn.textContent = "▶"; } }
         function playAudio() { const generation=trackGeneration;try{if(!isContextSetup) setupVisualizer(); if(audioContext?.state==="suspended")audioContext.resume().catch(()=>{});}catch{} const result=audio.play(); if(result?.catch)result.catch(()=>{if(generation!==trackGeneration||!audio.paused)return;playBtn.textContent="▶";playerArtist.textContent="Oynatmak için ▶ düğmesine dokun.";}); }
-        audio.addEventListener("playing",()=>{playBtn.textContent="⏸";});
-        audio.addEventListener("pause",()=>{playBtn.textContent="▶";});
+        audio.addEventListener("playing",()=>{playBtn.textContent="⏸";startupMessage("");});
+        audio.addEventListener("pause",()=>{playBtn.textContent="▶";saveSession(true);});
+        audio.addEventListener("seeked",()=>saveSession(true));
+        window.addEventListener("pagehide",()=>saveSession(true));
+        document.addEventListener("visibilitychange",()=>{if(document.hidden)saveSession(true);});
         audio.addEventListener("error",()=>{if(audio.error){playBtn.textContent="▶";playerArtist.textContent="Bu dosya okunamadı veya ses biçimi desteklenmiyor.";}});
         audio.addEventListener('ended', nextSong);
 
@@ -599,6 +652,30 @@
                 ctx.fill();
             }
         }
+
+        async function restoreFolderAtStartup(){
+            if(!nativePicker||!window.indexedDB)return;
+            setBusy(true);const revision=folderRevision;let scanning=true;
+            try{
+                const record=await deadline(folders.stored("record"),4000);
+                if(revision!==folderRevision||record?.handle?.kind!=="directory")return;
+                savedFolder=record.handle;savedToken=record.token||"legacy";updateFolderButtons();
+                const dir=savedFolder;
+                if(typeof dir.queryPermission!=="function"||await deadline(dir.queryPermission({mode:"read"}),4000)!=="granted"){
+                    folderStatus.textContent="Hatırlanan klasörü açmak için izin gerekiyor.";
+                    startupMessage("Müzik Listesi → Hatırlanan klasörü aç.");return;
+                }
+                folderStatus.textContent="Hatırlanan klasör taranıyor…";startupMessage("Müzikler otomatik yükleniyor…");
+                const {files,skipped}=await deadline(folders.collect(dir,()=>scanning),60000);
+                if(revision!==folderRevision)return;
+                if(!acceptFiles(files,skipped,{token:savedToken,restore:true,initial:true}))startupMessage("Hatırlanan klasörde müzik bulunamadı. Müzik Listesi'nden klasör seç.");
+            }catch{
+                folderStatus.textContent="Otomatik yükleme tamamlanamadı. Klasörü elle açabilirsin.";
+                startupMessage("Otomatik yükleme tamamlanamadı. Müzik Listesi'ni aç.");
+            }finally{scanning=false;setBusy(false);}
+        }
+        updateSortBtn();shuffleBtn.classList.toggle("active",isShuffle);
+        restoreFolderAtStartup();
     </script>
 </body>
 </html>

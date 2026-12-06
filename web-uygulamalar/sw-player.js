@@ -1,8 +1,8 @@
-/* SONSUZ.AY Player — 1.1.1. Increase version when app files change. */
+/* SONSUZ.AY Player — 1.1.2. Increase version when app files change. */
 const PREFIX="say-app:player:";
-const CACHE=PREFIX+"1.1.1";
+const CACHE=PREFIX+"1.1.2";
 const START="/web-uygulamalar/player.html";
-const ASSETS=["/web-uygulamalar/player.html","/web-uygulamalar/player.webmanifest","/web-uygulamalar/player-folders.js?v=1.1.0","/web-uygulamalar/pwa-app.js?v=1","/web-uygulamalar/icons/player-192.png","/web-uygulamalar/icons/player-512.png"];
+const ASSETS=["/web-uygulamalar/player.html","/web-uygulamalar/player.webmanifest","/web-uygulamalar/player-folders.js?v=1.1.2","/web-uygulamalar/pwa-app.js?v=1","/web-uygulamalar/icons/player-192.png","/web-uygulamalar/icons/player-512.png"];
 const abs=p=>new URL(p,self.location.origin).href;
 const allowed=new Set(ASSETS.map(abs));
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(p=>new Request(abs(p),{cache:"reload"})))).then(()=>self.skipWaiting())));
