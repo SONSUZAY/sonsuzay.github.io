@@ -2,13 +2,13 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>SONSUZ.AY | Player</title>
     <link rel="icon" type="image/png" href="/web-uygulamalar/icons/player-192.png">
     <link rel="apple-touch-icon" href="/web-uygulamalar/icons/player-192.png">
     <link rel="manifest" href="/web-uygulamalar/player.webmanifest">
     <meta name="theme-color" content="#080e20">
-    <meta name="say-app-version" content="1.1.2">
+    <meta name="say-app-version" content="1.1.3">
     <meta name="say-app-worker" content="/web-uygulamalar/sw-player.js">
     <meta name="say-app-scope" content="/web-uygulamalar/player.html">
     <script defer src="/web-uygulamalar/pwa-app.js?v=1"></script>
@@ -20,22 +20,16 @@
         body {
             font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--bg-dark); color: #ffffff; margin: 0;
-            overflow: hidden; width: 100vw; height: 100vh; position: fixed;
+            overflow: hidden; width: 100vw; height: 100vh; height: 100dvh; position: fixed; inset: 0;
             display: flex; flex-direction: column;
         }
 
         canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.5; pointer-events: none; }
 
-        header {
-            text-align: center; padding: 15px; background: rgba(0,0,0,0.7);
-            backdrop-filter: blur(5px); z-index: 10; border-bottom: 1px solid #333;
-            flex-shrink: 0;
-        }
-        h1 { margin: 0; font-size: 1.2rem; color: var(--theme-color); letter-spacing: 1px; text-shadow: 0 0 10px var(--theme-color); }
 
         .screen {
             flex: 1; display: flex; flex-direction: column; padding: 20px;
-            position: absolute; width: 100%; height: calc(100vh - 60px); top: 60px;
+            position: absolute; width: 100%; height: 100%; top: 0; padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom));
             background: rgba(18, 18, 18, 0.96); transition: transform 0.3s ease, opacity 0.3s;
             overflow-x: hidden;
         }
@@ -182,15 +176,32 @@
         #folderOptions { max-height:35vh; overflow-y:auto; padding:4px 2px; }
         #folderOptions .btn-upload { max-width:100%; font:inherit; font-weight:bold; border:0; }
         .upload-area:has(#folderOptions[hidden]) { margin-bottom:8px; }
+
+        /* Mini player is a flex sibling of the scrollable list, never covers tracks. */
+        #list-screen { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+        .mini-player[hidden], .mini-cover[hidden], .mini-note[hidden] { display:none !important; }
+        .mini-player { position:relative; flex:0 0 auto; display:flex; align-items:center; gap:4px; margin-top:8px; min-height:64px; padding:6px 9px 9px 6px; border-radius:36px; background:#24272b; border:1px solid #494e55; box-shadow:0 5px 18px #0005; overflow:hidden; }
+        .mini-open { display:flex; align-items:center; gap:10px; flex:1; min-width:0; background:transparent; border:0; padding:0; color:#fff; text-align:left; cursor:pointer; }
+        .mini-art { width:46px; height:46px; flex:0 0 46px; border-radius:50%; background:#32373e; display:grid; place-items:center; overflow:hidden; }
+        .mini-cover { width:100%; height:100%; object-fit:cover; }
+        .mini-note { font-size:1.25rem; color:var(--theme-color); }
+        .mini-info { min-width:0; flex:1; }
+        .mini-info strong,.mini-info small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .mini-info strong { font-size:.91rem; }
+        .mini-info small { color:#c3c6cb; font-size:.74rem; margin-top:3px; }
+        .mini-control { width:44px; height:44px; flex:0 0 44px; border-radius:50%; border:0; background:transparent; color:#fff; font-size:1.15rem; cursor:pointer; }
+        .mini-control.primary { background:#3b4248; }
+        .mini-progress { position:absolute; bottom:4px; left:23px; right:23px; height:3px; border-radius:3px; background:#484d53; overflow:hidden; pointer-events:none; }
+        .mini-progress span { display:block; height:100%; width:0; background:var(--theme-color); transition:width .2s linear; }
+        .mini-player button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+        @media(max-width:340px){.mini-player{gap:0;padding-right:5px}.mini-open{gap:6px}.mini-art{width:40px;height:40px;flex-basis:40px}.mini-control{width:40px;flex-basis:40px}}
+        @media(max-height:560px){#player-screen{overflow-y:auto;justify-content:safe center}.album-art-container{width:min(180px,35vh);height:min(180px,35vh);margin-bottom:10px}.controls-wrapper{min-height:75px}.nav-btn{margin-top:8px}.progress-area{margin-bottom:8px}}
     </style>
 </head>
 <body>
 
     <canvas id="visualizer"></canvas>
 
-    <header>
-        <h1>SONSUZ.AY PLAYER</h1>
-    </header>
 
     <div id="player-screen" class="screen active-screen">
         <div class="album-art-container">
@@ -257,6 +268,15 @@
                 </div>
             </div>
         </div>
+        <div id="miniPlayer" class="mini-player" hidden role="group" aria-label="Mini oynatıcı">
+            <button type="button" id="miniOpen" class="mini-open" aria-label="Tam oynatıcıyı aç">
+                <span class="mini-art"><img id="miniArt" class="mini-cover" alt="" hidden><span id="miniNote" class="mini-note" aria-hidden="true">♪</span></span>
+                <span class="mini-info"><strong id="miniTitle">Müzik</strong><small id="miniArtist">Sanatçı</small></span>
+            </button>
+            <button type="button" id="miniPlay" class="mini-control primary" aria-label="Oynat">▶</button>
+            <button type="button" id="miniNext" class="mini-control" aria-label="Sonraki parça">⏭</button>
+            <div class="mini-progress" aria-hidden="true"><span id="miniProgress"></span></div>
+        </div>
     </div>
 
     <audio id="audio" crossorigin="anonymous" preload="metadata"></audio>
@@ -299,6 +319,23 @@
             lastSave=now;writeLocal(SESSION_KEY,{token:activeFolderToken,track:folders.identity(activeFile),position});
         }
         function restoreInfo(token){const s=readLocal(SESSION_KEY);return token&&s?.token===token&&s.track&&Number.isFinite(s.position)&&s.position>=0?s:null;}
+        const miniPlayer=document.getElementById("miniPlayer"),miniArt=document.getElementById("miniArt"),miniNote=document.getElementById("miniNote"),miniTitle=document.getElementById("miniTitle"),miniArtist=document.getElementById("miniArtist"),miniPlay=document.getElementById("miniPlay"),miniProgress=document.getElementById("miniProgress");
+        function syncMini(){
+            miniPlayer.hidden=!activeFile||activeScreen!=="list";
+            miniTitle.textContent=playerTitle.textContent;
+            miniArtist.textContent=playerArtist.textContent;
+            const cover=playerArt.style.display!=="none"&&!!playerArt.getAttribute("src");
+            miniArt.hidden=!cover;miniNote.hidden=cover;
+            if(cover){const src=playerArt.getAttribute("src");if(miniArt.getAttribute("src")!==src)miniArt.setAttribute("src",src);}
+            else miniArt.removeAttribute("src");
+            const playing=!!activeFile&&!audio.paused&&!audio.ended&&!audio.error;
+            miniPlay.textContent=playing?"⏸":"▶";miniPlay.setAttribute("aria-label",playing?"Duraklat":"Oynat");
+            const duration=Number(audio.duration),pos=Number(audio.currentTime);
+            miniProgress.style.width=Number.isFinite(duration)&&duration>0&&Number.isFinite(pos)?Math.max(0,Math.min(100,pos/duration*100))+"%":"0%";
+        }
+        document.getElementById("miniOpen").onclick=()=>showScreen("player");
+        miniPlay.onclick=()=>togglePlay();
+        document.getElementById("miniNext").onclick=()=>nextSong();
         let rawTracks = [];
         let tracks = [];
         let currentIndex = 0;
@@ -321,6 +358,7 @@
             playerScreen.inert=isList;listScreen.inert=!isList;
             playerScreen.setAttribute("aria-hidden",String(isList));listScreen.setAttribute("aria-hidden",String(!isList));
             if(!isList&&tracks.length){folderExpanded=false;updateFolderPanel();}
+            syncMini();
         }
         function showScreen(screenName) {
             if(returning||screenName===activeScreen)return;
@@ -469,7 +507,7 @@
                 item.id = 'track-' + index;
                 const note = document.createElement("div"); note.style.marginRight = "15px"; note.style.opacity = "0.6"; note.textContent = "♪";
                 const trackName = document.createElement("div"); trackName.className = "track-name"; trackName.textContent = file.name; item.append(note, trackName);
-                item.onclick = () => { loadTrack(index); showScreen('player'); };
+                item.onclick = () => { loadTrack(index); };
                 playlistDiv.appendChild(item);
             });
             highlightCurrentTrack();
@@ -501,8 +539,8 @@
 
             highlightCurrentTrack();
 
-            loadingTrack=false;saveSession(true);
-            if (!window.jsmediatags) { playerArtist.textContent = "Bilinmeyen Sanatçı"; updateThemeColor('#00e5ff'); if(autoplay)playAudio(); return; }
+            loadingTrack=false;saveSession(true);syncMini();
+            if (!window.jsmediatags) { playerArtist.textContent = "Bilinmeyen Sanatçı"; updateThemeColor('#00e5ff'); syncMini(); if(autoplay)playAudio(); return; }
             try{jsmediatags.read(file, {
                 onSuccess: function(tag) {
                     if(generation!==trackGeneration)return;
@@ -516,9 +554,10 @@
                         playerArt.src = imageUrl; playerArt.style.display = 'block'; playerPlaceholder.style.display = 'none';
                         playerArt.onload = () => { if(generation===trackGeneration)updateThemeColor(getDominantColor(playerArt)); };
                     } else { updateThemeColor('#00e5ff'); }
+                    syncMini();
                 },
-                onError: () => { if(generation!==trackGeneration)return; playerArtist.textContent = "Bilinmeyen Sanatçı"; updateThemeColor('#00e5ff'); }
-            });}catch{playerArtist.textContent="Bilinmeyen Sanatçı";updateThemeColor("#00e5ff");}
+                onError: () => { if(generation!==trackGeneration)return; playerArtist.textContent = "Bilinmeyen Sanatçı"; updateThemeColor('#00e5ff'); syncMini(); }
+            });}catch{playerArtist.textContent="Bilinmeyen Sanatçı";updateThemeColor("#00e5ff");syncMini();}
             if(autoplay)playAudio();
         }
 
@@ -533,21 +572,21 @@
                 progressBar.value=Math.floor(audio.currentTime);currentTimeEl.textContent=formatTime(audio.currentTime);
                 updateProgressBackground();saveSession(true);
             }
-            progressBar.disabled=false;
+            progressBar.disabled=false;syncMini();
         }
         audio.addEventListener('loadedmetadata',restorePosition);
         audio.addEventListener('canplay',restorePosition);
         audio.addEventListener('timeupdate', () => {
             progressBar.value = Math.floor(audio.currentTime);
             currentTimeEl.textContent = formatTime(audio.currentTime);
-            updateProgressBackground();saveSession();
+            updateProgressBackground();saveSession();syncMini();
         });
         progressBar.addEventListener('input', () => {
             if(audio.readyState<1||!Number.isFinite(audio.duration)||audio.duration<=0)return;
             const pos=Math.max(0,Math.min(audio.duration,Number(progressBar.value)));
             if(!Number.isFinite(pos))return;
             try{audio.currentTime=pos;pendingSeek=null;}catch{return;}
-            updateProgressBackground();saveSession(true);
+            updateProgressBackground();saveSession(true);syncMini();
         });
 
         function updateProgressBackground() {
@@ -590,13 +629,13 @@
         }
         function updateThemeColor(c) { currentThemeColor = c; root.style.setProperty('--theme-color', c); updateProgressBackground(); }
         function togglePlay() { if(!audio.src) return; if(audio.paused) playAudio(); else { audio.pause(); playBtn.textContent = "▶"; } }
-        function playAudio() { const generation=trackGeneration;try{if(!isContextSetup) setupVisualizer(); if(audioContext?.state==="suspended")audioContext.resume().catch(()=>{});}catch{} const result=audio.play(); if(result?.catch)result.catch(()=>{if(generation!==trackGeneration||!audio.paused)return;playBtn.textContent="▶";playerArtist.textContent="Oynatmak için ▶ düğmesine dokun.";}); }
-        audio.addEventListener("playing",()=>{playBtn.textContent="⏸";startupMessage("");});
-        audio.addEventListener("pause",()=>{playBtn.textContent="▶";saveSession(true);});
-        audio.addEventListener("seeked",()=>saveSession(true));
+        function playAudio() { const generation=trackGeneration;try{if(!isContextSetup) setupVisualizer(); if(audioContext?.state==="suspended")audioContext.resume().catch(()=>{});}catch{} const result=audio.play(); if(result?.catch)result.catch(()=>{if(generation!==trackGeneration||!audio.paused)return;playBtn.textContent="▶";playerArtist.textContent="Oynatmak için ▶ düğmesine dokun.";syncMini();}); }
+        audio.addEventListener("playing",()=>{playBtn.textContent="⏸";startupMessage("");syncMini();});
+        audio.addEventListener("pause",()=>{playBtn.textContent="▶";saveSession(true);syncMini();});
+        audio.addEventListener("seeked",()=>{saveSession(true);syncMini();});
         window.addEventListener("pagehide",()=>saveSession(true));
         document.addEventListener("visibilitychange",()=>{if(document.hidden)saveSession(true);});
-        audio.addEventListener("error",()=>{if(audio.error){playBtn.textContent="▶";playerArtist.textContent="Bu dosya okunamadı veya ses biçimi desteklenmiyor.";}});
+        audio.addEventListener("error",()=>{if(audio.error){playBtn.textContent="▶";playerArtist.textContent="Bu dosya okunamadı veya ses biçimi desteklenmiyor.";syncMini();}});
         audio.addEventListener('ended', nextSong);
 
         canvas.width = window.innerWidth; canvas.height = window.innerHeight;

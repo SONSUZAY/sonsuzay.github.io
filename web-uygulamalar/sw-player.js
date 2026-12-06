@@ -1,6 +1,6 @@
-/* SONSUZ.AY Player — 1.1.2. Increase version when app files change. */
+/* SONSUZ.AY Player — 1.1.3. Increase version when app files change. */
 const PREFIX="say-app:player:";
-const CACHE=PREFIX+"1.1.2";
+const CACHE=PREFIX+"1.1.3";
 const START="/web-uygulamalar/player.html";
 const ASSETS=["/web-uygulamalar/player.html","/web-uygulamalar/player.webmanifest","/web-uygulamalar/player-folders.js?v=1.1.2","/web-uygulamalar/pwa-app.js?v=1","/web-uygulamalar/icons/player-192.png","/web-uygulamalar/icons/player-512.png"];
 const abs=p=>new URL(p,self.location.origin).href;
