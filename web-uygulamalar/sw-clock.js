@@ -1,8 +1,8 @@
-/* Zaman Araçları — 1.0.0. Increase version when app files change. */
+/* Zaman Araçları — 1.1.0. Increase version when app files change. */
 const PREFIX="say-app:clock:";
-const CACHE=PREFIX+"1.0.0";
+const CACHE=PREFIX+"1.1.0";
 const START="/web-uygulamalar/saat.html";
-const ASSETS=["/web-uygulamalar/saat.html","/web-uygulamalar/saat.webmanifest","/web-uygulamalar/pwa-app.js?v=1","/web-uygulamalar/icons/clock-192.png","/web-uygulamalar/icons/clock-512.png"];
+const ASSETS=["/web-uygulamalar/saat.html","/web-uygulamalar/saat.webmanifest","/web-uygulamalar/clock-alarms.js?v=1.1.0","/web-uygulamalar/pwa-app.js?v=1","/web-uygulamalar/icons/clock-192.png","/web-uygulamalar/icons/clock-512.png"];
 const abs=p=>new URL(p,self.location.origin).href;
 const allowed=new Set(ASSETS.map(abs));
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(p=>new Request(abs(p),{cache:"reload"})))).then(()=>self.skipWaiting())));

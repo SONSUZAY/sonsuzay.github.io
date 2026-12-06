@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sonsuzay-v5.5-player-v1.1.3';
+const CACHE_NAME = 'sonsuzay-v5.6-clock-v1.1.0';
 const urlsToCache = [
   './',
   './index.html',

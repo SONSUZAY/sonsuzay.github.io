@@ -2,13 +2,13 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>SONSUZ.AY | Zaman Araçları</title>
     <link rel="icon" type="image/png" href="/web-uygulamalar/icons/clock-192.png">
     <link rel="apple-touch-icon" href="/web-uygulamalar/icons/clock-192.png">
     <link rel="manifest" href="/web-uygulamalar/saat.webmanifest">
     <meta name="theme-color" content="#080e20">
-    <meta name="say-app-version" content="1.0.0">
+    <meta name="say-app-version" content="1.1.0">
     <meta name="say-app-worker" content="/web-uygulamalar/sw-clock.js">
     <meta name="say-app-scope" content="/web-uygulamalar/saat.html">
     <script defer src="/web-uygulamalar/pwa-app.js?v=1"></script>
@@ -27,7 +27,7 @@
             background-color: var(--bg);
             color: #fff;
             margin: 0;
-            height: 100vh;
+            height: 100vh; height:100dvh;
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -42,7 +42,8 @@
             justify-content: center;
             padding: 20px;
             animation: fadeIn 0.4s ease;
-            padding-bottom: 90px;
+            padding-bottom: calc(115px + env(safe-area-inset-bottom));
+            min-height:0; overflow-y:auto;
         }
         .tab-content.active { display: flex; }
 
@@ -157,6 +158,35 @@
         .nav-chrono.active { color: var(--secondary); }
         .nav-timer.active { color: var(--danger); }
 
+
+        .nav-alarm.active{color:#ffc66b}
+        .nav-item{min-width:0;border:0;background:transparent;color:#aaa}
+        .label{font-size:clamp(.49rem,2.2vw,.7rem);letter-spacing:0}
+        .bottom-nav{margin:0 12px 12px; padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+        #tab-alarm{justify-content:flex-start;align-items:stretch;width:min(100%,520px);margin:auto; padding-top:max(18px,env(safe-area-inset-top));}
+        #tab-alarm h1{color:#ffc66b;margin-bottom:14px;text-align:center}
+        .alarm-card{background:var(--panel);border:1px solid #ffffff18;border-radius:18px;padding:14px;margin-bottom:10px}
+        .alarm-form{display:flex;flex-direction:column;gap:10px}
+        .alarm-form input[type=time],.alarm-form input[type=text]{width:100%;min-width:0;background:#0d1117;border:1px solid #ffffff30;color:#fff;border-radius:12px;padding:10px;font-size:1rem;user-select:text;color-scheme:dark}
+        .alarm-form input[type=time]{font-size:2rem;text-align:center;min-height:60px}
+        .alarm-form label,.alarm-hint{font-size:.83rem;color:#bdc4d0;line-height:1.4}
+        .alarm-btn{border:1px solid #ffffff30;background:#242a34;color:#fff;border-radius:12px;padding:10px 12px;min-height:44px;font-size:.9rem;cursor:pointer}
+        .alarm-add{background:#ffc66b;color:#17120a;border:0;font-weight:bold}
+        .alarm-row{display:flex;align-items:center;gap:8px;margin:8px 0;padding:12px;background:var(--panel);border-radius:16px}
+        .alarm-row-info{flex:1;min-width:0}
+        .alarm-time{font-size:1.7rem;color:#ffc66b;font-weight:bold;font-variant-numeric:tabular-nums}
+        .alarm-detail{font-size:.78rem;color:#b8c0cc;overflow-wrap:anywhere}
+        .alarm-switch{accent-color:#ffc66b;width:22px;height:22px}
+        .alarm-row button{flex-shrink:0}
+        .alarm-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+        #alarmNotice{color:#ffc66b;font-size:.85rem;overflow-wrap:anywhere;margin:8px 0}
+        #ringPanel[hidden]{display:none!important}
+        #ringPanel{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:#000c}
+        .ring-card{width:min(100%,420px);background:#161b22;border:1px solid #ffc66b;border-radius:24px;padding:24px;text-align:center;box-shadow:0 0 35px #ffc66b33}
+        .ring-card h2{color:#ffc66b;margin:0 0 12px}
+        #ringText{overflow-wrap:anywhere;white-space:pre-line}
+        .ring-card button{width:100%;margin-top:8px}
+        @media(max-height:520px){.tab-content{justify-content:safe center;padding-bottom:100px}.timer-container{width:170px;height:170px;margin-bottom:10px}.timer-container svg{width:100%;height:100%}.timer-text{font-size:2rem}.btn-group{gap:12px}.action-btn{width:54px;height:54px}#tab-alarm{justify-content:flex-start}}
     </style>
 </head>
 <body>
@@ -180,7 +210,7 @@
         <h1 style="color:var(--danger)">GERİ SAYIM</h1>
 
         <div class="timer-container">
-            <svg>
+            <svg viewBox="0 0 250 250">
                 <circle class="circle-bg" cx="125" cy="125" r="120"></circle>
                 <circle class="circle-progress" id="timerCircle" cx="125" cy="125" r="120"></circle>
             </svg>
@@ -198,22 +228,50 @@
         </div>
     </div>
 
-    <div class="bottom-nav">
-        <div class="nav-item nav-clock active" onclick="switchTab('clock')">
-            <div class="icon">🕒</div>
-            <div class="label">SAAT</div>
+    <section id="tab-alarm" class="tab-content" aria-label="Alarmlar">
+        <h1>ALARM</h1>
+        <p class="alarm-hint">Alarm için uygulamayı açık ve sesi etkin tut. Ekran kilitliyken, arka planda veya kapalıyken zamanında çalma garanti edilmez. Önemli alarmlarda telefonun kendi saatini kullan.</p>
+        <div class="alarm-actions">
+            <button type="button" id="soundTest" class="alarm-btn">🔊 Sesi etkinleştir / dene</button>
+            <button type="button" id="keepAwake" class="alarm-btn" hidden>Ekranı açık tut</button>
         </div>
-        <div class="nav-item nav-chrono" onclick="switchTab('chrono')">
-            <div class="icon">⏱️</div>
-            <div class="label">KRONOMETRE</div>
-        </div>
-        <div class="nav-item nav-timer" onclick="switchTab('timer')">
-            <div class="icon">⏳</div>
-            <div class="label">ZAMANLAYICI</div>
-        </div>
+        <p id="soundStatus" class="alarm-hint" role="status">Her açılışta sesi denemen önerilir.</p>
+        <form id="alarmForm" class="alarm-card alarm-form">
+            <label for="alarmTime">Alarm saati</label>
+            <input type="time" id="alarmTime" required>
+            <label for="alarmLabel">Alarm adı (isteğe bağlı)</label>
+            <input type="text" id="alarmLabel" maxlength="60" placeholder="Örn. Çay hazır">
+            <label><input type="checkbox" id="alarmDaily"> Her gün tekrarla</label>
+            <button class="alarm-btn alarm-add" type="submit">＋ Alarm ekle</button>
+        </form>
+        <p id="alarmNotice" role="status"></p>
+        <div id="alarmList"></div>
+    </section>
+
+    <div id="ringPanel" hidden role="alertdialog" aria-modal="true" aria-labelledby="ringTitle">
+        <div class="ring-card"><h2 id="ringTitle">⏰ Alarm</h2><p id="ringText"></p><p id="ringHint" class="alarm-hint"></p><button id="ringStop" class="alarm-btn alarm-add" type="button">Durdur</button></div>
     </div>
 
-    <audio id="alarmSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+    <div class="bottom-nav">
+        <button type="button" class="nav-item nav-clock active" onclick="switchTab('clock')">
+            <div class="icon">🕒</div>
+            <div class="label">SAAT</div>
+        </button>
+        <button type="button" class="nav-item nav-chrono" onclick="switchTab('chrono')">
+            <div class="icon">⏱️</div>
+            <div class="label">KRONOMETRE</div>
+        </button>
+        <button type="button" class="nav-item nav-timer" onclick="switchTab('timer')">
+            <div class="icon">⏳</div>
+            <div class="label">ZAMANLAYICI</div>
+        </button>
+        <button type="button" class="nav-item nav-alarm" onclick="switchTab('alarm')">
+            <div class="icon">⏰</div>
+            <div class="label">ALARM</div>
+        </button>
+    </div>
+
+    <script src="/web-uygulamalar/clock-alarms.js?v=1.1.0"></script>
 
     <script>
         function switchTab(tabName) {
@@ -266,33 +324,33 @@
         }
 
         // --- ZAMANLAYICI ---
-        let timerInterval; let totalTime = 0; let timeLeft = 0; let isTimerRunning = false;
+        let timerInterval; let totalTime = 0; let timeLeft = 0; let isTimerRunning = false;let timerEnd=0;
         const circle = document.getElementById('timerCircle'); const circumference = 753;
         function toggleTimer() {
             const btn = document.getElementById('timerBtn'); const inputs = document.getElementById('timerInputs');
             if (isTimerRunning) {
+                tickTimer(); if(!isTimerRunning)return;
                 clearInterval(timerInterval); isTimerRunning = false;
-                btn.innerText = "▶"; inputs.style.display = "flex";
+                btn.innerText = "▶"; inputs.style.display = "none";
             } else {
                 if (timeLeft === 0) {
-                    const min = parseInt(document.getElementById('inputMin').value) || 0;
-                    const sec = parseInt(document.getElementById('inputSec').value) || 0;
+                    const min = Math.max(0,Math.min(99,parseInt(document.getElementById('inputMin').value)||0));
+                    const sec = Math.max(0,Math.min(59,parseInt(document.getElementById('inputSec').value)||0));
                     totalTime = (min * 60) + sec; timeLeft = totalTime;
                 }
                 if (timeLeft > 0) {
                     inputs.style.display = "none"; isTimerRunning = true; btn.innerText = "⏸";
-                    timerInterval = setInterval(() => {
-                        timeLeft--; updateTimerDisplay();
-                        if (timeLeft <= 0) timerFinished();
-                    }, 1000);
+                    unlockSound();timerEnd=Date.now()+timeLeft*1000;updateTimerDisplay();
+                    timerInterval=setInterval(tickTimer,250);
                 }
             }
         }
+        function tickTimer(){if(!isTimerRunning)return;timeLeft=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));updateTimerDisplay();if(timeLeft===0)timerFinished();}
         function updateTimerDisplay() {
             const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
             const s = (timeLeft % 60).toString().padStart(2, '0');
             document.getElementById('timerDisplay').innerText = `${m}:${s}`;
-            const offset = circumference - (timeLeft / totalTime) * circumference;
+            const offset = totalTime>0?circumference - (timeLeft / totalTime) * circumference:0;
             circle.style.strokeDashoffset = offset;
         }
         function timerFinished() {
@@ -300,9 +358,7 @@
             document.getElementById('timerDisplay').innerText = "BİTTİ!";
             document.getElementById('timerBtn').innerText = "▶";
             document.getElementById('timerInputs').style.display = "flex";
-            document.getElementById('alarmSound').play();
-            if (navigator.vibrate) navigator.vibrate([500, 200, 500]);
-            alert("Süre Doldu!");
+            ring(["Zamanlayıcı: süre doldu!"]);
         }
         function resetTimer() {
             clearInterval(timerInterval); isTimerRunning = false; timeLeft = 0;
@@ -311,6 +367,96 @@
             document.getElementById('timerBtn').innerText = "▶";
             document.getElementById('timerInputs').style.display = "flex";
         }
+
+        // Alarm dates and names stay in the browser. No push server or background promises.
+        const A=window.SayClockAlarms,el=id=>document.getElementById(id);
+        const loaded=A.load();let alarms=loaded.rows;
+        let audioCtx=null,ringTimer=null,ringEnd=0,ringMessages=[],ringFocus=null,ringNodes=new Set();
+        let wake=null,wakeWanted=false,wakePending=false;
+        function notice(s){el("alarmNotice").textContent=s;}
+        function persist(){const ok=A.save(alarms);if(!ok)notice("Yerel kayıt başarısız; alarmlar yalnızca bu açık oturumda kalabilir.");return ok;}
+        async function unlockSound(){
+            try{
+                if(!audioCtx){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("unsupported");audioCtx=new C();audioCtx.onstatechange=()=>soundStatus();}
+                if(audioCtx.state!=="running")await audioCtx.resume();
+                soundStatus();return audioCtx.state==="running";
+            }catch{soundStatus();return false;}
+        }
+        function soundStatus(){el("soundStatus").textContent=audioCtx?.state==="running"?"Ses hazır. Telefonun medya sesini açık tut.":"Ses hazır değil. Ses düğmesine dokunup tekrar dene.";}
+        function beep(){
+            if(audioCtx?.state!=="running")return false;
+            try{
+                const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),t=audioCtx.currentTime;
+                osc.type="sine";osc.frequency.value=880;gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.16,t+.025);gain.gain.exponentialRampToValueAtTime(.001,t+.24);
+                osc.connect(gain);gain.connect(audioCtx.destination);ringNodes.add(osc);osc.onended=()=>{ringNodes.delete(osc);osc.disconnect();gain.disconnect();};osc.start(t);osc.stop(t+.25);return true;
+            }catch{return false;}
+        }
+        el("soundTest").onclick=async()=>{const ok=await unlockSound();if(ok&&!beep())el("soundStatus").textContent="Ses üretilemedi; cihaz ses ayarını kontrol et.";};
+        function stopRing(){
+            if(ringTimer!==null)clearInterval(ringTimer);ringTimer=null;ringEnd=0;
+            for(const osc of ringNodes){try{osc.stop();}catch{}}ringNodes.clear();
+            try{navigator.vibrate?.(0);}catch{}
+            el("ringPanel").hidden=true;ringMessages=[];if(ringFocus?.isConnected)ringFocus.focus();ringFocus=null;
+        }
+        function ring(messages){
+            ringMessages.push(...messages);ringMessages=ringMessages.slice(-30);el("ringText").textContent=ringMessages.join("\n");
+            if(el("ringPanel").hidden)ringFocus=document.activeElement;
+            el("ringPanel").hidden=false;el("ringStop").focus();
+            const audible=beep();el("ringHint").textContent=audible?"Alarm çalıyor. Durdurmak için düğmeye dokun.":"Ses engellenmiş olabilir; alarmı ekranda gösteriyoruz.";
+            try{navigator.vibrate?.([200,150,200]);}catch{}
+            if(ringTimer===null){ringEnd=Date.now()+60000;ringTimer=setInterval(()=>{
+                if(Date.now()>=ringEnd){stopRing();notice("Alarm süresi sona erdi.");return;}
+                beep();
+            },850);}
+        }
+        el("ringStop").onclick=stopRing;
+        function renderAlarms(){
+            const list=el("alarmList");list.textContent="";
+            if(!alarms.length){const p=document.createElement("p");p.className="alarm-hint";p.textContent="Henüz alarm yok.";list.append(p);return;}
+            const rows=[...alarms].sort((a,b)=>a.time.localeCompare(b.time));
+            for(const a of rows){
+                const row=document.createElement("div");row.className="alarm-row";
+                const info=document.createElement("div");info.className="alarm-row-info";
+                const time=document.createElement("div");time.className="alarm-time";time.textContent=a.time;
+                const detail=document.createElement("div");detail.className="alarm-detail";
+                const next=a.enabled&&Number.isFinite(a.at)?new Date(a.at).toLocaleDateString("tr-TR",{weekday:"short",day:"numeric",month:"short"}):"Kapalı";
+                detail.textContent=[a.label,a.daily?"Her gün":"Tek sefer",next].filter(Boolean).join(" · ");info.append(time,detail);
+                const toggle=document.createElement("input");toggle.type="checkbox";toggle.className="alarm-switch";toggle.checked=a.enabled;toggle.setAttribute("aria-label",a.time+" alarmını etkinleştir");
+                toggle.onchange=()=>{a.enabled=toggle.checked;a.at=a.enabled?A.nextAt(a.time):null;if(a.enabled)unlockSound();persist();renderAlarms();};
+                const del=document.createElement("button");del.type="button";del.className="alarm-btn";del.textContent="Sil";del.setAttribute("aria-label",a.time+" alarmını sil");del.onclick=()=>{alarms=alarms.filter(v=>v.id!==a.id);persist();renderAlarms();};
+                row.append(info,toggle,del);list.append(row);
+            }
+        }
+        el("alarmForm").onsubmit=e=>{
+            e.preventDefault();const time=el("alarmTime").value;
+            if(!A.validTime(time)){notice("Geçerli bir alarm saati seç.");return;}
+            if(alarms.length>=A.MAX){notice("En fazla "+A.MAX+" alarm eklenebilir.");return;}
+            unlockSound();
+            const id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+            alarms.push({id,time,label:el("alarmLabel").value.trim().slice(0,60),daily:el("alarmDaily").checked,enabled:true,at:A.nextAt(time)});
+            if(persist())notice("Alarm eklendi. Uygulamayı açık tut.");el("alarmLabel").value="";renderAlarms();
+        };
+        function checkAlarms(){
+            const result=A.advance(alarms);
+            if(!result.changed)return;alarms=result.rows;persist();renderAlarms();
+            if(result.missed.length)notice(result.missed.length+" alarm kaçırıldı. Uygulama arka planda veya kapalı kalmış olabilir.");
+            if(result.due.length)ring(result.due.map(a=>a.time+(a.label?" · "+a.label:"")));
+        }
+        function wakeStatus(){el("keepAwake").textContent=wake?"Ekranı açık tut: Açık":"Ekranı açık tut";el("keepAwake").setAttribute("aria-pressed",String(!!wake));}
+        async function acquireWake(){
+            if(!wakeWanted||wake||wakePending||document.hidden||!navigator.wakeLock)return;
+            wakePending=true;
+            try{const lock=await navigator.wakeLock.request("screen");if(!wakeWanted||document.hidden){await lock.release();return;}wake=lock;lock.addEventListener("release",()=>{if(wake===lock){wake=null;wakeStatus();}});}
+            catch{notice("Ekranı açık tutma izni alınamadı.");wakeWanted=false;}
+            finally{wakePending=false;wakeStatus();}
+        }
+        if(navigator.wakeLock?.request){el("keepAwake").hidden=false;el("keepAwake").onclick=async()=>{wakeWanted=!wakeWanted;if(!wakeWanted&&wake){const lock=wake;wake=null;try{await lock.release();}catch{}}else if(wakeWanted)await acquireWake();wakeStatus();};}
+        window.addEventListener("storage",e=>{if(e.key===A.KEY){const r=A.load();if(r.ok){alarms=r.rows;renderAlarms();}}});
+        document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkAlarms();tickTimer();acquireWake();soundStatus();}});
+        window.addEventListener("pagehide",()=>{stopRing();wakeWanted=false;if(wake){const lock=wake;wake=null;lock.release().catch(()=>{});}});
+        const suggested=new Date(Date.now()+60000);el("alarmTime").value=String(suggested.getHours()).padStart(2,"0")+":"+String(suggested.getMinutes()).padStart(2,"0");
+        renderAlarms();if(!loaded.ok)notice("Yerel alarm kayıtlarına erişilemedi.");
+        checkAlarms();setInterval(checkAlarms,1000);
     </script>
 </body>
 </html>

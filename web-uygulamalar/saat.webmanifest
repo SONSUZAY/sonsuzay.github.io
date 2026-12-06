@@ -2,7 +2,7 @@
   "id": "/web-uygulamalar/saat.html",
   "name": "Zaman Araçları",
   "short_name": "Zaman",
-  "description": "Saat, kronometre ve geri sayım.",
+  "description": "Saat, kronometre, geri sayım ve alarm.",
   "start_url": "/web-uygulamalar/saat.html",
   "scope": "/web-uygulamalar/saat.html",
   "display": "standalone",
