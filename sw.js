@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sonsuzay-v5.4-sensor-tools';
+const CACHE_NAME = 'sonsuzay-v5.5-audio-gps-file';
 const urlsToCache = [
   './',
   './index.html',
@@ -20,6 +20,10 @@ const urlsToCache = [
   './web-uygulamalar/icons/level-192.png',
   './web-uygulamalar/icons/compass-192.png',
   './web-uygulamalar/icons/qr-192.png',
+  './web-uygulamalar/icons/gps-192.png',
+  './web-uygulamalar/icons/recorder-192.png',
+  './web-uygulamalar/icons/meter-192.png',
+  './web-uygulamalar/icons/converter-192.png',
   './oyunlar-web/index.html'
 ];
 
