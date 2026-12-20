@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gizlilik Politikası - Emniyet Kemeri</title>
+    <title>Gizlilik Politikası / Privacy Policy - AI Araç Asistan | SonsuzAY</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; background-color: #f8fafc; }
         .container { background: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
@@ -19,129 +19,132 @@
 <body>
 
 <div class="container">
-    <div class="lang-switch">Türkçe / Turkish</div>
+    <div class="lang-switch"><a href="#tr">Türkçe</a> / <a href="#en">English</a></div>
+    <section id="tr" lang="tr">
     <h1>Gizlilik Politikası</h1>
-    <p>Bu Gizlilik Politikası, <strong>SonsuzAY</strong> tarafından geliştirilen <strong>Emniyet Kemeri</strong> mobil uygulaması için hazırlanmıştır.</p>
+    <p><strong>Son güncelleme: 20 Aralık 2026</strong></p>
+    <p>Bu politika, <strong>SonsuzAY</strong> tarafından geliştirilen <strong>AI Araç Asistan</strong> (önceki adı Emniyet Kemeri; YıldızAY yapay zekâ asistanını içerir) Android uygulaması (com.sonsuzay.emniyetkemeri) için geçerlidir. Uygulamanın cihaz verilerine nasıl eriştiğini, bunları hangi amaçlarla işlediğini ve hangi hizmetlerle paylaştığını açıklar. Kullanılan özellikler uygulama sürümüne, izinlere, ayarlara ve abonelik durumuna göre değişebilir.</p>
 
-    <h2>1. Bilgi Toplama ve Kullanımı</h2>
-    <p>Emniyet Kemeri uygulaması gizlilik odaklı tasarlanmıştır. Temel prensibimiz kişisel verilerinizi doğrudan toplamamak ve dışarı aktarmamaktır.</p>
-
-    <h3>Çevrimdışı Çalışma ve Veri Güvenliği</h3>
-    <p>Uygulamamızın temel özellikleri (Hız göstergesi, Kilometre sayacı, NFC tetikleme vb.) tamamen <strong>çevrimdışı (offline)</strong> çalışacak şekilde tasarlanmıştır. Konum verileriniz veya NFC etiket bilgileriniz hiçbir sunucuya gönderilmez, kaydedilmez ve üçüncü taraflarla paylaşılmaz. Tüm işlemler cihazınızın kendi donanımı üzerinde yerel olarak gerçekleşir.</p>
-
-    <h3>İnternet Erişimi ve Ödeme İşlemleri</h3>
-    <p>Uygulamamız genel olarak çevrimdışı çalışsa da; uygulama içi abonelik işlemleri ve hava durumu güncellemeleri için internet erişimi kullanılır. Ödeme verileri <strong>Google Play Faturalandırma Altyapısı</strong> tarafından güvenli bir şekilde işlenir; finansal bilgilerinize tarafımızca erişilmez.</p>
-
-    <h3>Gerekli İzinler ve Kullanım Amaçları</h3>
+    <h2>1. Konum bilgisi ve çevrimdışı özellikler</h2>
+    <p>Uygulama, izin verdiğinizde yaklaşık ve/veya hassas cihaz konumuna erişebilir. Hız ve kilometre hesaplamaları cihaz üzerinde yapılabilir. Bluetooth bağlantısı, NFC, yerel müzik oynatma ve yolculuk hatırlatıcılarının temel işlevleri de cihaz üzerinde çalışır. İnternet kullanan özelliklerin veri işlemesi aşağıda ayrıca açıklanmıştır.</p>
     <ul>
-        <li><strong>Bluetooth ve Yakındaki Cihazlar:</strong> Aracınızın Bluetooth sistemine bağlandığınızı tespit etmek için kullanılır.</li>
-        <li><strong>Konum Bilgisi (Hassas ve Yaklaşık):</strong> Hızınızı en doğru şekilde ölçmek (Hız Göstergesi), bulunduğunuz bölgenin hava durumunu çekmek ve <strong>Radar Takibi</strong> özelliği ile yakındaki hız radarlarını tespit etmek için kullanılır. Bu veriler sadece anlık işlem için kullanılır, konum geçmişiniz kaydedilmez ve hiçbir sunucuya gönderilmez.</li>
-        <li><strong>Radar Takibi:</strong> Yakındaki sabit radarları tespit etmek için konumunuz yerel radar veritabanıyla karşılaştırılır. Bu işlem tamamen cihaz üzerinde gerçekleşir; konum veriniz paylaşılmaz veya depolanmaz.</li>
-        <li><strong>NFC (Yakın Alan İletişimi):</strong> Uygulamanın bir etikete dokunarak otomatik başlatılabilmesi için kullanılır.</li>
-        <li><strong>Kilit Ekranında Görüntüleme ve Tam Ekran:</strong> Hız göstergesi panelinin telefon kilitliyken veya sürüş sırasında dikkatiniz dağılmadan tam ekran olarak sunulabilmesi için gereklidir.</li>
-        <li><strong>Bildirimler ve Ön Plan Servisi:</strong> Uygulamanın arka planda kesintisiz çalışması ve sesli uyarıların iletilmesi için kullanılır.</li>
-        <li><strong>Bildirim Erişimi (NotificationListenerService):</strong> Cihazda çalan müziğin adını, sanatçısını ve kapak fotoğrafını senkronize etmek, parça ilerlemesini göstermek ve medya kontrollerini sağlamak amacıyla kullanılır. Bu işlem tamamen çevrimdışı (offline) gerçekleşir; mesaj içerikleri veya kişisel veriler kesinlikle okunmaz, kaydedilmez ve dış sunuculara aktarılmaz.</li>
-        <li><strong>Ses Kaydı (RECORD_AUDIO):</strong> Müziğin ritmine göre dikey sütun ekolayzer ve görsel efektlerin oluşturulabilmesi için ses verisini anlık analiz etmek amacıyla kullanılır. Ses verileri hiçbir şekilde kaydedilmez ve dışarı sızdırılmaz.</li>
-        <li><strong>Vibrasyon (Titreşim):</strong> NFC etiketi okunduğunda kullanıcıya fiziksel geri bildirim vermek için kullanılır.</li>
-        <li><strong>Medya Dosyalarına Erişim (READ_MEDIA_AUDIO / READ_EXTERNAL_STORAGE):</strong> Cihazınızın yerel hafızasındaki müzik dosyalarını (mp3 vb.) taramak, listelemek ve "Al Araç içi music player" özelliği ile oynatabilmek için kullanılır. Bu işlem tamamen yereldir; müzik dosyalarınız hiçbir şekilde dışarı aktarılmaz veya kaydedilmez.</li>
-        <li><strong>Pil Optimizasyonunu Yok Sayma (REQUEST_IGNORE_BATTERY_OPTIMIZATIONS):</strong> Uygulamanın arka planda Bluetooth bağlantısını kesintisiz algılayabilmesi, mola hatırlatıcı ve otomatik müzik başlatma gibi özelliklerin sistem tarafından kısıtlanmadan kararlı çalışabilmesi için gereklidir.</li>
+        <li><strong>Hız göstergesi ve kilometre sayacı:</strong> GPS bilgisi ve hız ölçümleri sürüş göstergelerini ve toplam mesafeyi hesaplamak için işlenir. Toplam kilometre cihazda saklanabilir.</li>
+        <li><strong>Hava durumu:</strong> Hava tahminini almak için mevcut veya son bilinen enlem ve boylam bilgisi HTTPS üzerinden Open-Meteo API'sine gönderilir. Konumun doğruluğu Android'de verdiğiniz izinlere ve elde edilen ölçüme bağlıdır. Son bilinen koordinatlar ve hava durumu sonucu sonraki güncellemeler için cihazda saklanabilir. Hava durumu özelliği açıkken arka planda güncelleme yapılabilir. <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">Open-Meteo koşulları ve gizlilik açıklamaları</a>.</li>
+        <li><strong>Harita ve radar takibi:</strong> Haritanın ve cihaz konumunun gösterilmesi için Google Maps SDK kullanılır. Yakındaki sabit radar verilerini almak için enlem ve boylam, konum bilgisi içeren bir sorguda Overpass API'ye (overpass-api.de; OpenStreetMap verileri) HTTPS üzerinden gönderilir. Radar kayıtlarının konumla karşılaştırılması cihaz üzerinde yapılır. Google Maps, konum, harita etkileşimleri ve teknik verileri hizmetin yapılandırmasına göre işleyebilir. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Gizlilik Politikası</a>, <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener noreferrer">Google Maps koşulları</a>, <a href="https://overpass-api.de/" target="_blank" rel="noopener noreferrer">Overpass API</a>.</li>
+        <li><strong>Reklam için konum:</strong> Google AdMob'un IP adresinden konum tahmini ve izinli yaklaşık konum toplama davranışı Bölüm 3'te açıklanmıştır.</li>
+    </ul>
+    <p>Uygulamanın kendi konum işlevleri sürekli bir güzergâh geçmişi oluşturmak amacıyla tasarlanmamıştır. Bununla birlikte yukarıdaki çevrimiçi servisler, kendilerine gönderilen konum sorgularını ve bağlantı bilgilerini kendi veri işleme ve saklama koşullarına göre işleyebilir.</p>
+
+    <h2>2. İzinler, cihaz verileri ve AI özellikleri</h2>
+    <ul>
+        <li><strong>Bluetooth ve yakındaki cihazlar:</strong> Aracınızın Bluetooth cihazını tespit etmek, bağlantıyı izlemek ve seçilen medya uygulamasını kontrol etmek için kullanılır.</li>
+        <li><strong>NFC ve titreşim:</strong> Seçilen NFC etiketiyle otomatik başlatma ve fiziksel geri bildirim sağlamak için kullanılır.</li>
+        <li><strong>Bildirimler, bildirim erişimi, kilit ekranı, ekran üzerinde gösterim, ön plan servisi ve pil optimizasyonu:</strong> Sürüş ve mola hatırlatmaları, hız göstergesi, bağlantı takibi ve müzik kontrollerini çalıştırmak için kullanılır. Bildirim erişimi izni, Android'in medya oturumlarına erişerek şarkı adı, sanatçı, albüm kapağı ve oynatma durumunu cihazda işlemeyi sağlar. Bu özellik kişisel mesaj içeriklerini toplamak amacıyla kullanılmaz.</li>
+        <li><strong>Yüklü uygulamalar:</strong> Seçilebilir müzik uygulamalarını bulmak ve YıldızAY ile bir uygulamayı açabilmek için cihazdaki uygulama adları ve paket bilgileri okunabilir. Bu liste cihaz üzerinde kullanılır.</li>
+        <li><strong>Medya dosyalarına erişim:</strong> Yerel ses dosyalarını bulmak, listelemek ve oynatmak için kullanılır. Yerel müzik dosyaları bu işlev yoluyla bir sunucuya yüklenmez.</li>
+        <li><strong>Mikrofon ve ses:</strong> Ekolayzer/görselleştirme için ses anlık olarak cihazda işlenebilir. Sesli yapay zekâ veya konuşma tanıma özelliklerinin sunulduğu sürümlerde ve kullanıcı bu özelliği çalıştırdığında mikrofon sesinin ya da tanınan konuşma metninin ilgili Google/Android konuşma veya Gemini hizmetine iletilmesi söz konusu olabilir. Canlı ses oturumu etkinse Gemini yanıtı üretebilmek için ses verisi işlenir; yerel görselleştirmeyle karıştırılmamalıdır. Ses hizmetinin uzaktan işleme ve saklama koşulları ilgili sağlayıcıya bağlıdır.</li>
+        <li><strong>Araç profili:</strong> Girdiğiniz marka, model, kilometre, bakım, muayene ve sigorta bilgileri cihazda tutulur. Bu bilgileri yapay zekâ ile paylaşmayı seçerseniz veya bir AI sorgusuna eklerseniz, ilgili bilgiler yanıt oluşturulması için AI hizmetine gönderilebilir.</li>
+    </ul>
+    <h3>YıldızAY yapay zekâ asistanı</h3>
+    <p>Desteklenen yerel komutlar cihaz üzerinde işlenebilir. Bulut tabanlı yanıtlar için Google Gemini ve Firebase AI Logic gibi Google hizmetleri kullanılır. Gönderdiğiniz metin, sesli komutun metne dönüştürülmüş hâli, ilgili isteğe eklenen bilgiler ve yanıtı oluşturmak için gerekli sohbet bağlamı bu hizmetlere iletilebilir. Cihazda son sohbet mesajları saklanabilir; yanıtın bağlamını korumak için önceki mesajlar ve yanıtlar da sonraki bulut isteklerinin parçası olabilir. Bu nedenle sohbet geçmişinin yalnızca cihazda kaldığı varsayılmamalıdır.</p>
+    <p>Canlı sesli asistanın kullanılabildiği sürümlerde, kullanıcı canlı oturumu başlattığında ses parçaları bağlantı üzerinden Gemini'ye işlenmek üzere gönderilebilir. API erişim anahtarı kullanılması gereken sürümlerde bu anahtar kimlik doğrulaması için ilgili Google API'sine iletilir. Lütfen AI sorgularına paylaşmak istemediğiniz hassas kişisel, finansal veya kimlik bilgilerini eklemeyin. Google'ın veri işleme ve saklama koşulları için <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Gizlilik Politikası</a>, <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Firebase gizlilik ve güvenlik bilgileri</a> ve <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Gemini API koşulları</a> incelenebilir.</p>
+
+    <h2>3. Reklamlar ve Google AdMob</h2>
+    <p>Ücretsiz kullanımda reklam göstermek, reklamların alakasını ve performansını ölçmek, hizmeti güvenli tutmak ve geçersiz reklam etkinliklerini önlemek için Google AdMob (Google Mobile Ads SDK) kullanılır. SDK yapılandırması, kullanıcı izinleri, reklam tercihleri ve kullanılan sürüme bağlı olarak Google aşağıdaki veri türlerini işleyebilir ve ilgili reklam hizmetlerine aktarabilir:</p>
+    <ul>
+        <li>IP adresi ve IP adresinden tahmin edilen genel/yaklaşık coğrafi konum;</li>
+        <li>Android reklam kimliği (Ad ID), uygulama grubu kimliği ve varsa ilgili cihaz veya hesap tanımlayıcıları;</li>
+        <li>Reklam görüntüleme, tıklama, uygulama açılışı ve diğer etkileşim bilgileri;</li>
+        <li>Tanılama ve performans bilgileri (çökme kayıtları, uygulama açılış süresi ve benzeri teknik bilgiler);</li>
+        <li>Konum izni verilmişse ve kullanılan SDK sürümünde bu işlev etkinse, reklam isteğinin coğrafi alakasını artırmak için yaklaşık cihaz konumu.</li>
+    </ul>
+    <p>Google Mobile Ads Next-Gen SDK 1.7.0 ve sonraki sürümlerde izin verilmiş cihaz konumunun yaklaşık biçimde reklam isteklerine eklenmesi, özellik devre dışı bırakılmadığında varsayılan davranıştır. Bu açıklama söz konusu SDK sürümünün ve özelliğin kullanıldığı uygulama sürümleri için geçerlidir. AdMob, bu özellik için kendi başına konum izni istemez; uygulamaya önceden verilen izinlere dayanır. Konum iznini Android Ayarlar'dan yönetebilir veya geri alabilirsiniz. Konum iznini kapatmak, IP adresinden genel konum tahminini her durumda engellemez.</p>
+    <p>Reklamsız Premium abonelikte reklam gösterimleri kaldırılır. Bununla birlikte abonelik durumu kontrolü, SDK'ların başlatılması ve reklam dışı analitik, güvenlik veya AI hizmetlerinin verileri bağımsız olarak işlenebilir. Reklamsız kullanım tüm üçüncü taraf veri işlemenin sona erdiği anlamına gelmez. Android reklam ayarları üzerinden reklam kimliğinizi sıfırlayabilir veya silebilir, sunulduğunda reklam tercihlerinizi yönetebilirsiniz.</p>
+    <p>İlgili açıklamalar: <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google reklam teknolojileri</a>, <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Gizlilik Politikası</a>, <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure" target="_blank" rel="noopener noreferrer">Google Mobile Ads veri açıklaması</a>, <a href="https://developers.google.com/admob/android/next-gen/targeting" target="_blank" rel="noopener noreferrer">Next-Gen SDK konum ayarları</a>.</p>
+
+    <h2>4. Analitik, güvenlik, abonelik ve ödemeler</h2>
+    <ul>
+        <li><strong>Firebase Analytics:</strong> Uygulama, kullanım ve performansın anlaşılması için Analytics SDK'sını içerir. Etkin yapılandırmaya bağlı olarak uygulama örneği kimliği, uygulama/cihaz bilgileri, kullanım ve etkileşim olayları gibi veriler Google tarafından işlenebilir.</li>
+        <li><strong>Firebase App Check / Play Integrity:</strong> Hizmeti kötüye kullanıma karşı korumak ve isteklerin geçerli uygulamadan geldiğini doğrulamak için uygulama ve SDK bilgileri ile bütünlük/doğrulama belirteçleri Google tarafından işlenebilir. AI hizmetleri isteğin teknik bilgilerini (uygulama, model ve SDK sürümü gibi) de işleyebilir. Ayrıntılar: <a href="https://firebase.google.com/docs/android/play-data-disclosure" target="_blank" rel="noopener noreferrer">Firebase veri açıklaması</a>.</li>
+        <li><strong>Google Play Faturalandırma:</strong> Premium abonelikleri ve diğer uygulama içi satın alma işlemleri Google Play üzerinden yürütülür. Uygulama ürün kimliği, satın alma/abonelik durumu ve satın alma belirteci gibi bilgileri, işlemi doğrulamak ve ilgili erişim hakkını etkinleştirmek için işleyebilir. Kart numarası gibi ödeme aracı bilgilerine uygulama tarafından doğrudan erişilmez. Abonelikler Google Play hesabından yönetilir. Google'ın gizlilik koşulları geçerlidir.</li>
     </ul>
 
-    <h3>Araç Profili ve Muayene Takibi</h3>
-    <p>Uygulamada yer alan Araç Profili özelliği (Marka, Model, Kilometre, Muayene ve Sigorta bilgileri vb.), aracınızın bakım ve yasal takiplerini kolaylaştırmak amacıyla sunulmuştur:</p>
-    <ul>
-        <li><strong>Yerel Depolama:</strong> Girdiğiniz tüm araç bilgileri sadece cihazınızın yerel hafızasında saklanır. Hiçbir sunucuya gönderilmez ve tarafımızca erişilemez.</li>
-        <li><strong>Çevrimdışı İşleme:</strong> Veriler tamamen çevrimdışı işlenir; üçüncü şahıslar veya kurumlarla paylaşılmaz.</li>
-        <li><strong>YıldızAY Erişimi:</strong> Bu bilgiler, sadece talep etmeniz durumunda YıldızAY yapay zeka asistanı tarafından aracınızı analiz edebilmesi, bakım hatırlatmaları yapabilmesi ve size özel öneriler sunabilmesi için okunabilir.</li>
-    </ul>
+    <h2>5. Veri güvenliği, saklama ve silme</h2>
+    <p>Uygulama, yerel verileri Android'in uygulamaya ayrılmış depolama alanında tutar. İnternet üzerinden kullanılan hava durumu, harita/radar ve AI servislerine bağlantılarda HTTPS veya güvenli WebSocket gibi şifreli iletişim protokolleri kullanılır. Hiçbir sistemin mutlak güvenliği garanti edilemez.</p>
+    <p>Ayarlar, araç profili, toplam kilometre, son hava durumu ve konum bilgisi ile yerel sohbet kayıtları, özelliklerin çalışmasını sağlamak için cihazda tutulur; ilgili kayıtlar güncellendiğinde değiştirilebilir veya üzerine yazılabilir. Android'in yedekleme ve cihaz aktarımı ayarlarına bağlı olarak bazı uygulama verileri sistem yedeğine dahil edilebilir ve uygulama yeniden kurulduğunda geri yüklenebilir.</p>
+    <p>Yerel uygulama verilerini Android Ayarlar &gt; Uygulamalar &gt; AI Araç Asistan &gt; Depolama &gt; Verileri temizle yoluyla silebilir veya uygulamayı kaldırabilirsiniz. Bu işlem cihazdaki verileri kaldırır; Google Play aboneliklerini kendiliğinden iptal etmez ve üçüncü taraf hizmetlerindeki verileri ya da sistem yedeklerini otomatik olarak silmez. Bağımsız yedeklerinizi ve aboneliklerinizi ilgili Android/Google Play ayarlarından yönetebilirsiniz. Google, Open-Meteo ve Overpass gibi servislerdeki verilerin saklama süresi ilgili hizmetin koşulları ve yapılandırmasına bağlıdır. SonsuzAY'ın kontrolündeki kişisel verilere ilişkin erişim, düzeltme veya silme taleplerinizi aşağıdaki e-posta adresine iletebilirsiniz; talebi değerlendirebilmek için gerekli bilgiler istenebilir.</p>
 
-    <h3>YıldızAY Yapay Zeka Asistanı</h3>
-    <p>Uygulamamız, gelişmiş özellikler sunmak için <strong>YıldızAY</strong> isimli bir yapay zeka asistanı içerir:</p>
-    <ul>
-        <li><strong>Google Gemini Entegrasyonu:</strong> YıldızAY, gelişmiş yanıtlar üretebilmek için Google Gemini altyapısını kullanır.</li>
-        <li><strong>API Anahtarı Güvenliği:</strong> Kullanıcı tarafından girilen API anahtarları sadece cihazın güvenli hafızasında yerel olarak saklanır. Bu anahtarlar SonsuzAY sunucularına veya üçüncü taraflara asla gönderilmez.</li>
-        <li><strong>Sohbet Geçmişi:</strong> Cihazda yerel olarak saklanan sohbet geçmişi (en fazla 50 mesaj), yalnızca kullanıcı deneyimini iyileştirmek içindir ve hiçbir sunucuya aktarılmaz.</li>
-        <li><strong>Üçüncü Taraf Veri İşleme:</strong> Yapay zeka sorguları sırasında gönderilen veriler Google'ın servisleri tarafından işlenir. Kullanıcıların <a href="https://policies.google.com/privacy" target="_blank">Google Gizlilik Politikası</a>'nı incelemeleri önerilir.</li>
-    </ul>
-
-    <h2>2. Reklamlar ve Üçüncü Taraf Hizmetleri</h2>
-    <p>Uygulamamız, ücretsiz kullanıcılara hizmet sunabilmek amacıyla <strong>Google AdMob</strong> reklam ağını kullanır. AdMob, kullanıcılara ilgi alanlarına göre reklamlar sunmak ve reklam performansını ölçmek amacıyla bazı veriler toplayabilir:</p>
-    <ul>
-        <li>Cihaz tanımlayıcıları (Reklam Kimliği - Ad ID).</li>
-        <li>Reklam etkileşim verileri.</li>
-        <li>Yaklaşık konum verileri (reklam alakasını artırmak için).</li>
-    </ul>
-    <p>Premium abonelerimiz için bu reklamlar tamamen kaldırılır ve ilgili veri toplama işlemleri durdurulur. Reklam verilerinin kullanımı hakkında daha fazla bilgi için <a href="https://policies.google.com/technologies/ads" target="_blank">Google Reklam Gizlilik Politikası</a> sayfasını ziyaret edebilirsiniz.</p>
-
-    <h3>Veri Saklama</h3>
-    <p>Tüm tercihleriniz ve toplam kilometre veriniz yalnızca cihazınızın yerel hafızasında saklanır. Uygulama silindiğinde bu veriler de yok olur.</p>
-
-    <div class="contact-box">
-        <strong>İletişim:</strong><br>
+    <h2>6. Tercihleriniz ve iletişim</h2>
+    <p>Konum, mikrofon, Bluetooth, medya ve bildirim izinlerini Android ayarlarından değiştirebilir veya geri alabilirsiniz. İzni kaldırmanız ilişkili özelliğin çalışmasını sınırlayabilir. Gizlilik politikasında değişiklik yapıldığında bu bağlantıdaki metin ve son güncelleme tarihi güncellenir. Yeni veri kullanımları için gerekli olduğu durumlarda uygulama içi açıklamalar ve izinler de güncellenir.</p>
+    <div class="contact-box"><strong>Gizlilik iletişim noktası:</strong><br>
         Geliştirici: SonsuzAY<br>
         GitHub: <a href="https://github.com/SonsuzAY">github.com/SonsuzAY</a><br>
-        E-posta: sonsuzaystudyo@gmail.com
+        E-posta: <a href="mailto:sonsuzaystudyo@gmail.com">sonsuzaystudyo@gmail.com</a>
     </div>
-
+    </section>
     <hr>
-
-    <div class="lang-switch">İngilizce / English</div>
+    <section id="en" lang="en">
     <h1>Privacy Policy</h1>
-    <p>This Privacy Policy applies to the <strong>Seatbelt Reminder</strong> mobile app developed by <strong>SonsuzAY</strong>.</p>
+    <p><strong>Last updated: December 20, 2026</strong></p>
+    <p>This policy applies to <strong>AI Araç Asistan</strong> (formerly Emniyet Kemeri / Seatbelt Reminder; includes the YıldızAY AI assistant), the Android application (com.sonsuzay.emniyetkemeri) developed by <strong>SonsuzAY</strong>. It explains how the application accesses and processes device data and the services with which the data may be shared. Features vary by app version, permissions, settings and subscription status.</p>
 
-    <h2>1. Information Collection and Use</h2>
-    <p>The app is designed with privacy in mind. Our core principle is not to collect or transmit your personal data directly.</p>
-
-    <h3>Offline Operation and Data Security</h3>
-    <p>The core features of our app (Speedometer, Odometer, NFC Trigger, etc.) are designed to operate entirely <strong>offline</strong>. Your location data or NFC tag information is never sent to any server, recorded, or shared with third parties. All processing occurs locally on your device's hardware.</p>
-
-    <h3>Required Permissions and Usage</h3>
+    <h2>1. Location information and offline features</h2>
+    <p>With your permission, the app may access coarse and/or precise device location. Speed and distance calculations can be performed on the device. The core Bluetooth, NFC, local music playback and driving reminder features also operate locally. Processing by internet-connected features is described separately below.</p>
     <ul>
-        <li><strong>Bluetooth & Nearby Devices:</strong> Used to detect connection to your car's Bluetooth system.</li>
-        <li><strong>Location Information (Precise & Coarse):</strong> Required to measure your speed accurately (Speedometer), fetch current weather data, and detect nearby speed cameras via the <strong>Radar Tracking</strong> feature. This data is used only for real-time processing; no location history is maintained or sent to any server.</li>
-        <li><strong>Radar Tracking:</strong> Your location is compared with a local radar database to identify fixed speed cameras. This process is entirely local to the device; your location data is not shared or stored.</li>
-        <li><strong>NFC (Near Field Communication):</strong> Used to automatically launch the app by tapping a tag.</li>
-        <li><strong>Show on Lock Screen & Full Screen:</strong> Necessary to present the speedometer panel while the phone is locked or as a distraction-free full-screen experience during driving.</li>
-        <li><strong>Notifications & Foreground Service:</strong> Required for the app to function seamlessly in the background and deliver voice alerts.</li>
-        <li><strong>Notification Access (NotificationListenerService):</strong> Used to sync the current song title, artist, and album art, display track progress, and provide media controls. This process is entirely offline; message contents or personal data are never read, saved, or transmitted to any external servers.</li>
-        <li><strong>Audio Recording (RECORD_AUDIO):</strong> Used to analyze audio data in real-time to generate vertical equalizer bars and visual effects in sync with the music. Audio data is never recorded or leaked.</li>
-        <li><strong>Vibration:</strong> Used to provide physical feedback when an NFC tag is successfully read.</li>
-        <li><strong>Media File Access (READ_MEDIA_AUDIO / READ_EXTERNAL_STORAGE):</strong> Used to scan, list, and play local music files (mp3, etc.) on your device via the "Al In-car music player" feature. This process is entirely local; your music files are never exported or recorded.</li>
-        <li><strong>Request Ignore Battery Optimizations:</strong> Required for the app to detect Bluetooth connections seamlessly in the background and ensure stability for safety features like fatigue reminders without being killed by the system.</li>
+        <li><strong>Speedometer and odometer:</strong> GPS information and speed measurements are processed to calculate driving indicators and total distance. Total mileage may be stored on the device.</li>
+        <li><strong>Weather:</strong> Current or last known latitude and longitude are sent to the Open-Meteo API over HTTPS to obtain weather forecasts. Location accuracy depends on the Android permissions granted and the measurement available. The last known coordinates and weather results may be stored on the device for subsequent updates. Weather may be updated in the background when the feature is enabled. <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">Open-Meteo terms and privacy information</a>.</li>
+        <li><strong>Maps and radar tracking:</strong> Google Maps SDK is used to display the map and device location. To retrieve nearby fixed speed camera data, latitude and longitude are sent over HTTPS in a location-based query to Overpass API (overpass-api.de, using OpenStreetMap data). The comparison of camera records with the device location takes place on the device. Google Maps may process location, map interactions and technical data depending on service configuration. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>, <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener noreferrer">Google Maps terms</a> and <a href="https://overpass-api.de/" target="_blank" rel="noopener noreferrer">Overpass API</a>.</li>
+        <li><strong>Location for advertising:</strong> Section 3 explains how Google AdMob may estimate location from IP addresses or collect permission-based coarse device location.</li>
+    </ul>
+    <p>The app's own location features are not designed to maintain a continuous route history. However, the online services described above may process location queries and connection information under their own data handling and retention terms.</p>
+
+    <h2>2. Permissions, device data and AI features</h2>
+    <ul>
+        <li><strong>Bluetooth and nearby devices:</strong> Used to detect and monitor your vehicle's Bluetooth connection and control the selected media app.</li>
+        <li><strong>NFC and vibration:</strong> Used for automatic launch with a selected NFC tag and physical feedback.</li>
+        <li><strong>Notifications, notification access, lock screen, display over other apps, foreground services and battery optimization:</strong> Used for driving and break reminders, the speedometer, connection monitoring and music controls. Notification access allows the app to use Android media sessions to process track titles, artists, album art and playback status on the device. This feature is not used for the purpose of collecting private message contents.</li>
+        <li><strong>Installed apps:</strong> The app may read installed app names and package information to identify selectable music apps and launch an app through YıldızAY. This list is used on the device.</li>
+        <li><strong>Media file access:</strong> Used to discover, list and play local audio files. Local music files are not uploaded to a server through this feature.</li>
+        <li><strong>Microphone and audio:</strong> Audio may be processed in real time on the device for equalizer and visualization features. In versions offering voice AI or speech recognition, when the user activates the feature, microphone audio or recognized speech may be sent to the relevant Google/Android speech service or Gemini. If a live voice session is enabled, audio is processed to generate a Gemini response; this is distinct from local visualization. Remote processing and retention of audio depend on the applicable provider's terms.</li>
+        <li><strong>Vehicle profile:</strong> Vehicle make, model, mileage, maintenance, inspection and insurance information you enter is stored on the device. If you choose to share it with the AI or include it in an AI query, the relevant information may be sent to the AI service to generate a response.</li>
+    </ul>
+    <h3>YıldızAY AI assistant</h3>
+    <p>Supported local commands may be processed on the device. Cloud-based responses use Google services such as Gemini and Firebase AI Logic. Your text, transcribed voice commands, information included in a request and conversation context needed to generate a response may be sent to these services. Recent conversation messages may be stored locally; previous messages and responses may also be included in subsequent cloud requests to preserve context. Conversation history should therefore not be assumed to remain exclusively on the device.</p>
+    <p>In versions offering the live voice assistant, when the user starts a live session, audio chunks may be transmitted to Gemini for processing. In versions requiring an API access key, that key is sent to the relevant Google API for authentication. Please avoid including sensitive personal, financial or identifying information you do not wish to share in AI requests. For Google data handling and retention, see the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>, <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Firebase privacy and security information</a> and <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Gemini API terms</a>.</p>
+
+    <h2>3. Advertising and Google AdMob</h2>
+    <p>Google AdMob (Google Mobile Ads SDK) is used to provide advertising in the free experience, measure ad relevance and performance, protect the service and prevent invalid advertising activity. Depending on SDK configuration and version, user permissions and advertising preferences, Google may process and share the following data with relevant advertising services:</p>
+    <ul>
+        <li>IP addresses and general/coarse geographic location estimated from IP addresses;</li>
+        <li>Android advertising IDs (Ad IDs), app set IDs and other applicable device or account identifiers;</li>
+        <li>Ad impressions, clicks, app launches and other interaction information;</li>
+        <li>Diagnostics and performance information (crash logs, app startup time and similar technical information);</li>
+        <li>Coarse device location, where location permission has been granted and the feature is enabled in the SDK version used, to improve the geographic relevance of ad requests.</li>
+    </ul>
+    <p>Starting with Google Mobile Ads Next-Gen SDK version 1.7.0, including a permission-based approximate device location in ad requests is enabled by default unless the feature is disabled. This disclosure applies to app versions using that SDK and feature. AdMob does not independently request location permission for this feature; it relies on permission already granted to the app. You can manage or revoke location permission in Android Settings. Revoking permission does not necessarily prevent general location estimation from an IP address.</p>
+    <p>Ad-free Premium subscriptions remove ad displays. However, subscription verification, SDK initialization and non-advertising analytics, security or AI services may process data independently. An ad-free experience does not mean that all third-party data processing stops. You can reset or delete your advertising ID in Android advertising settings and manage advertising preferences where available.</p>
+    <p>See <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google advertising technologies</a>, the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>, <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure" target="_blank" rel="noopener noreferrer">Google Mobile Ads data disclosure</a> and <a href="https://developers.google.com/admob/android/next-gen/targeting" target="_blank" rel="noopener noreferrer">Next-Gen SDK location controls</a>.</p>
+
+    <h2>4. Analytics, security, subscriptions and payments</h2>
+    <ul>
+        <li><strong>Firebase Analytics:</strong> The app includes the Analytics SDK to understand usage and performance. Depending on the enabled configuration, Google may process app-instance identifiers, app/device information and usage or interaction events.</li>
+        <li><strong>Firebase App Check / Play Integrity:</strong> App and SDK information and integrity/attestation tokens may be processed by Google to protect services from abuse and verify that requests originate from a valid app. AI services may also process technical request information (such as app, model and SDK version). See <a href="https://firebase.google.com/docs/android/play-data-disclosure" target="_blank" rel="noopener noreferrer">Firebase data disclosure</a>.</li>
+        <li><strong>Google Play Billing:</strong> Premium subscriptions and other in-app purchases are handled through Google Play. The app may process product IDs, purchase/subscription status and purchase tokens to verify transactions and activate access. The app does not directly access payment instrument details such as card numbers. Subscriptions are managed through your Google Play account. Google's privacy terms apply.</li>
     </ul>
 
-    <h3>Vehicle Profile and Inspection Tracking</h3>
-    <p>The Vehicle Profile feature (Brand, Model, Mileage, Inspection, and Insurance info, etc.) is provided to help you track your vehicle\'s maintenance and legal deadlines:</p>
-    <ul>
-        <li><strong>Local Storage:</strong> All vehicle information you enter is stored only in your device\'s local memory. It is never sent to any server and cannot be accessed by us.</li>
-        <li><strong>Offline Processing:</strong> Data is processed entirely offline; it is not shared with third parties or organizations.</li>
-        <li><strong>StarAY AI Access:</strong> This information is accessible only by the StarAY AI assistant upon your request to analyze your vehicle, provide maintenance reminders, and offer personalized recommendations.</li>
-    </ul>
+    <h2>5. Data security, retention and deletion</h2>
+    <p>The app stores local data in Android's app-specific storage. Connections to online weather, map/radar and AI services use encrypted communication protocols such as HTTPS or secure WebSockets. Absolute security cannot be guaranteed.</p>
+    <p>Settings, vehicle profile, total mileage, recent weather and location information and local conversation records are retained on the device to support the relevant features; records may be replaced or overwritten when updated. Depending on Android backup and device transfer settings, some app data may be included in a system backup and restored when the app is reinstalled.</p>
+    <p>Local app data can be deleted via Android Settings &gt; Apps &gt; AI Araç Asistan &gt; Storage &gt; Clear data, or by uninstalling the app. This removes data on the device; it does not automatically cancel Google Play subscriptions or delete third-party service data or system backups. Manage independent backups and subscriptions in the corresponding Android or Google Play settings. The retention periods for Google, Open-Meteo and Overpass service data depend on the respective provider's terms and configuration. You can submit access, correction or deletion requests concerning personal data under SonsuzAY's control using the email below; information needed to assess your request may be requested.</p>
 
-    <h3>StarAY (YıldızAY) AI Assistant</h3>
-    <p>Our app includes an AI assistant named <strong>StarAY</strong> to provide advanced features:</p>
-    <ul>
-        <li><strong>Google Gemini Integration:</strong> StarAY utilizes Google Gemini infrastructure to generate intelligent responses.</li>
-        <li><strong>API Key Security:</strong> API keys provided by the user are stored locally in the device\'s secure memory. These keys are never transmitted to SonsuzAY servers or any other third parties.</li>
-        <li><strong>Chat History:</strong> The locally stored chat history (up to 50 messages) is solely for enhancing user experience and is not uploaded to any servers.</li>
-        <li><strong>Third-Party Data Processing:</strong> Data sent during AI queries is processed by Google services. Users are encouraged to review the <a href="https://policies.google.com/privacy" target="_blank">Google Privacy Policy</a>.</li>
-    </ul>
-
-    <h2>2. Advertisements and Third-Party Services</h2>
-    <p>Our app uses the <strong>Google AdMob</strong> advertising network to provide services to free users. AdMob may collect certain data to serve interest-based ads and measure ad performance:</p>
-    <ul>
-        <li>Device identifiers (Advertising ID - Ad ID).</li>
-        <li>Ad interaction data.</li>
-        <li>Coarse location data (to improve ad relevance).</li>
-    </ul>
-    <p>For our Premium subscribers, these advertisements are completely removed, and relevant data collection is stopped. For more information on how advertising data is used, you can visit the <a href="https://policies.google.com/technologies/ads" target="_blank">Google Advertising Privacy Policy</a> page.</p>
-
-    <div class="contact-box">
-        <strong>Contact:</strong><br>
+    <h2>6. Your choices and contact</h2>
+    <p>You may change or revoke location, microphone, Bluetooth, media and notification permissions in Android Settings. Revoking permissions can limit the associated features. Changes to this policy will be reflected on this page and in the last updated date. In-app disclosures and permissions will also be updated where required for new data uses.</p>
+    <div class="contact-box"><strong>Privacy contact:</strong><br>
         Developer: SonsuzAY<br>
         GitHub: <a href="https://github.com/SonsuzAY">github.com/SonsuzAY</a><br>
-        Email: sonsuzaystudyo@gmail.com
+        Email: <a href="mailto:sonsuzaystudyo@gmail.com">sonsuzaystudyo@gmail.com</a>
     </div>
+    </section>
 </div>
 
 </body>
